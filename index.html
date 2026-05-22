@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARWANPAY — QR Self-Service Checkout</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        terminal: { bg: '#06060f', panel: '#0a0a18', border: '#14143a', hover: '#0f0f28' },
+        neon: { cyan: '#00e5ff', green: '#00e676', orange: '#ff6d00', pink: '#ff1744', purple: '#d500f9', red: '#ff1744' },
+      },
+      fontFamily: { mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'], sans: ['Inter', 'system-ui', 'sans-serif'] },
+      animation: {
+        'pulse-neon': 'pulseNeon 2s ease-in-out infinite',
+        'scanline': 'scan 8s linear infinite',
+        'fade-in': 'fadeIn 0.3s ease-out',
+        'slide-up': 'slideUp 0.35s ease-out',
+        'glitch': 'glitch 1s linear infinite',
+        'float': 'float 3s ease-in-out infinite',
+      },
+      keyframes: {
+        pulseNeon: { '0%,100%': { boxShadow: '0 0 5px rgba(0,229,255,0.4),0 0 20px rgba(0,229,255,0.1)' }, '50%': { boxShadow: '0 0 15px rgba(0,229,255,0.7),0 0 40px rgba(0,229,255,0.25)' } },
+        scan: { '0%': { transform: 'translateY(-100%)' }, '100%': { transform: 'translateY(100vh)' } },
+        fadeIn: { '0%': { opacity: '0', transform: 'scale(0.97)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
+        slideUp: { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        glitch: { '0%,93%,97%,100%': { opacity: '1' }, '94%': { opacity: '0.2', transform: 'translateX(-1px)' }, '96%': { opacity: '0.8', transform: 'translateX(1px)' } },
+        float: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-8px)' } },
+      },
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #06060f;
+  color: #e0e0f0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* SCANLINE */
+.scanline-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(0deg, rgba(0,229,255,0.012) 0px, rgba(0,229,255,0.012) 1px, transparent 1px, transparent 3px);
+  animation: scan 8s linear infinite;
+}
+/* GLOW UTILS */
+.glow-cyan   { box-shadow: 0 0 12px rgba(0,229,255,0.35), 0 0 40px rgba(0,229,255,0.1); }
+.glow-green  { box-shadow: 0 0 12px rgba(0,230,118,0.35), 0 0 40px rgba(0,230,118,0.1); }
+.glow-orange { box-shadow: 0 0 12px rgba(255,109,0,0.35), 0 0 40px rgba(255,109,0,0.1); }
+.glow-pink   { box-shadow: 0 0 12px rgba(255,23,68,0.35), 0 0 40px rgba(255,23,68,0.1); }
+.glow-purple { box-shadow: 0 0 12px rgba(213,0,249,0.35), 0 0 40px rgba(213,0,249,0.1); }
+.text-glow-cyan   { text-shadow: 0 0 8px rgba(0,229,255,0.6), 0 0 22px rgba(0,229,255,0.2); }
+.text-glow-green  { text-shadow: 0 0 8px rgba(0,230,118,0.6), 0 0 22px rgba(0,230,118,0.2); }
+.text-glow-orange { text-shadow: 0 0 8px rgba(255,109,0,0.6), 0 0 22px rgba(255,109,0,0.2); }
+.border-glow-cyan { border-color: rgba(0,229,255,0.45); }
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #06060f; }
+::-webkit-scrollbar-thumb { background: #1e1e3a; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2a2a50; }
+/* INPUT */
+input, select, textarea {
+  background: #0d0d1e !important;
+  border: 1px solid #1e1e44 !important;
+  color: #e0e0f0 !important;
+  transition: all 0.25s ease;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 12px rgba(0,229,255,0.15) !important;
+}
+/* BADGE */
+.badge-menunggu { background: rgba(255,109,0,0.15); color:#ff6d00; border:1px solid rgba(255,109,0,0.3); }
+.badge-lunas    { background: rgba(0,230,118,0.12); color:#00e676; border:1px solid rgba(0,230,118,0.3); }
+/* BUTTON HOVER */
+.btn-neon { position: relative; overflow: hidden; transition: all 0.3s ease; }
+.btn-neon::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-neon:hover::after { opacity: 1; }
+/* LOG ENTRY */
+.log-entry {
+  padding: 2px 8px; border-left: 2px solid; margin-bottom: 2px;
+  animation: slideUp 0.3s ease-out; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+}
+.log-info  { border-left-color: #00e5ff; color: #00e5ff; }
+.log-warn  { border-left-color: #ff6d00; color: #ff6d00; }
+.log-good  { border-left-color: #00e676; color: #00e676; }
+.log-error { border-left-color: #ff1744; color: #ff1744; }
+.log-time  { color: #555580; margin-right: 8px; }
+/* DATA ROW */
+.data-row { transition: all 0.2s ease; }
+.data-row:hover { background: rgba(0,229,255,0.04); }
+/* NAV LINK */
+.nav-link {
+  transition: all 0.25s ease; border-left: 2px solid transparent;
+}
+.nav-link.active, .nav-link:hover {
+  background: rgba(0,229,255,0.06); border-left-color: #00e5ff; color: #00e5ff;
+  text-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+/* PRODUCT CARD */
+.product-card {
+  background: #0d0d1e; border: 1px solid #1a1a3a; border-radius: 8px;
+  transition: all 0.3s ease;
+}
+.product-card:hover { border-color: #00e5ff33; box-shadow: 0 0 24px rgba(0,229,255,0.08); transform: translateY(-2px); }
+/* CUSTOMER PRODUCT ITEM */
+.cust-prod-item {
+  transition: all 0.25s ease; cursor: pointer;
+}
+.cust-prod-item.active-item:hover { border-color: #00e5ff88; background: rgba(0,229,255,0.06); transform: translateX(4px); }
+.cust-prod-item.disabled-item { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+.cust-prod-item.low-stock { border-color: rgba(255,23,68,0.5) !important; background: rgba(255,23,68,0.05) !important; }
+/* PAGE ROUTE SECTIONS */
+.page-route { display: none; }
+.page-route.active-page { display: block; }
+/* MODAL BACKDROP */
+.modal-backdrop { background: rgba(4,4,16,0.88); backdrop-filter: blur(6px); }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- SCANLINE -->
+<div class="scanline-overlay"></div>
+
+<!-- ================================================================ -->
+<!--  ROUTE: PUBLIC CUSTOMER CHECKOUT FLOW                             -->
+<!--  /checkout-onboarding → product-select → receipt → payment       -->
+<!-- ================================================================ -->
+
+<!-- STEP 0: ONBOARDING — Buyer Identity -->
+<div id="page-cust-onboarding" class="page-route">
+  <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#0a0a18] border border-[#14143a] rounded-2xl p-8 glow-cyan animate-fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl animate-float inline-block">◈</span>
+        <h1 class="text-2xl font-black text-neon-cyan text-glow-cyan mt-2 tracking-wider font-mono">ARWANPAY</h1>
+        <p class="text-[11px] text-gray-500 mt-1 font-mono uppercase tracking-widest">Self-Service QR Checkout</p>
+      </div>
+      <form id="cust-onboard-form" onsubmit="handleCustOnboard(event)" class="space-y-4">
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Nama Pembeli</label>
+          <input type="text" id="cust-nama" required placeholder="Masukkan nama Anda"
+                 class="w-full px-4 py-3 rounded-lg text-sm font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Nomor WhatsApp</label>
+          <input type="tel" id="cust-wa" required placeholder="08xxxxxxxxxx"
+                 class="w-full px-4 py-3 rounded-lg text-sm font-mono">
+        </div>
+        <button type="submit"
+                class="btn-neon w-full py-3 text-sm bg-[#00e5ff10] text-neon-cyan border border-[#00e5ff44] rounded-lg hover:bg-[#00e5ff20] hover:glow-cyan transition font-bold uppercase tracking-widest">
+          Lanjut Pilih Produk →
+        </button>
+      </form>
+
+      <!-- Admin Access Link -->
+      <div class="mt-5 pt-4 border-t border-[#14143a] text-center">
+        <a href="#" onclick="goToRoute('admin-login')"
+           class="text-[10px] text-gray-600 hover:text-neon-purple transition font-mono uppercase tracking-widest inline-flex items-center gap-1.5">
+          <span>⛊</span> Admin Access
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 1: PRODUCT SELECTION — Dropdown Menu -->
+<div id="page-cust-products" class="page-route">
+  <div class="min-h-screen p-4">
+    <div class="max-w-2xl mx-auto">
+      <!-- Header -->
+      <div class="bg-[#0a0a18] border border-[#14143a] rounded-2xl p-5 mb-4 glow-cyan animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-neon-cyan tracking-wide uppercase font-mono">Pilih Menu</h2>
+            <p class="text-[10px] text-gray-500 mt-0.5 font-mono" id="cust-welcome-msg">Selamat datang</p>
+          </div>
+          <button onclick="goToRoute('cust-onboarding')"
+                  class="text-[10px] text-gray-500 hover:text-neon-pink transition font-mono uppercase">← Ganti Nama</button>
+        </div>
+      </div>
+
+      <!-- Product List -->
+      <div id="cust-product-list" class="space-y-2 mb-4"></div>
+
+      <!-- Cart Summary Bar (sticky bottom) -->
+      <div id="cust-cart-bar" class="hidden fixed bottom-0 left-0 right-0 bg-[#0a0a18] border-t border-[#14143a] p-4 z-40 animate-slide-up">
+        <div class="max-w-2xl mx-auto flex items-center justify-between">
+          <div>
+            <span id="cust-cart-count" class="text-[10px] text-gray-400 font-mono">0 item</span>
+            <span class="text-lg font-bold text-neon-green ml-2" id="cust-cart-total">Rp 0</span>
+          </div>
+          <button onclick="goToRoute('cust-receipt')"
+                  class="btn-neon px-6 py-2.5 text-sm bg-[#00e67610] text-neon-green border border-[#00e67644] rounded-lg hover:bg-[#00e67620] hover:glow-green transition font-bold uppercase tracking-wider">
+            Checkout →
+          </button>
+        </div>
+      </div>
+      <div class="h-20"></div> <!-- spacer for cart bar -->
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: RECEIPT / SUMMARY -->
+<div id="page-cust-receipt" class="page-route">
+  <div class="min-h-screen p-4">
+    <div class="max-w-lg mx-auto">
+      <div class="bg-[#0a0a18] border border-[#14143a] rounded-2xl p-6 glow-green animate-fade-in">
+        <div class="text-center mb-5">
+          <span class="text-3xl">🧾</span>
+          <h2 class="text-lg font-bold text-neon-green text-glow-green mt-2 tracking-wide uppercase font-mono">Ringkasan Pesanan</h2>
+          <p class="text-[10px] text-gray-500 font-mono" id="receipt-cust-name">–</p>
+        </div>
+
+        <!-- Items list -->
+        <div id="receipt-items" class="space-y-3 mb-5"></div>
+
+        <!-- Total -->
+        <div class="border-t border-[#14143a] pt-4 flex justify-between items-center">
+          <span class="text-sm text-gray-400 font-mono uppercase tracking-wider">Total</span>
+          <span id="receipt-total" class="text-xl font-black text-neon-green">Rp 0</span>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-3 mt-6">
+          <button onclick="goToRoute('cust-products')"
+                  class="flex-1 py-2.5 text-xs text-gray-400 border border-[#2a2a50] rounded-lg hover:border-gray-500 transition font-semibold uppercase tracking-wider">
+            ← Kembali
+          </button>
+          <button onclick="goToRoute('cust-payment')"
+                  class="btn-neon flex-1 py-2.5 text-xs bg-[#00e67610] text-neon-green border border-[#00e67644] rounded-lg hover:bg-[#00e67620] hover:glow-green transition font-bold uppercase tracking-wider">
+            Bayar Sekarang →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3: PAYMENT PAGE — Bank & E-Wallet List -->
+<div id="page-cust-payment" class="page-route">
+  <div class="min-h-screen p-4">
+    <div class="max-w-lg mx-auto">
+      <div class="bg-[#0a0a18] border border-[#14143a] rounded-2xl p-6 glow-pink animate-fade-in">
+        <div class="text-center mb-5">
+          <span class="text-3xl">💳</span>
+          <h2 class="text-lg font-bold text-neon-pink text-glow-orange mt-2 tracking-wide uppercase font-mono">Pembayaran</h2>
+          <p class="text-[10px] text-gray-500 font-mono" id="payment-total-label">Total: Rp 0</p>
+        </div>
+
+        <!-- Bank Transfer Section -->
+        <div class="mb-5">
+          <h3 class="text-[10px] text-gray-400 uppercase tracking-wider mb-3 font-mono">🏦 Transfer Bank</h3>
+          <div class="space-y-2" id="payment-bank-list">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- E-Wallet Section -->
+        <div class="mb-5">
+          <h3 class="text-[10px] text-gray-400 uppercase tracking-wider mb-3 font-mono">📱 E-Wallet & Top-Up</h3>
+          <div class="space-y-2" id="payment-ewallet-list">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- Confirm Payment Button -->
+        <button onclick="handleConfirmPayment()"
+                class="btn-neon w-full py-3 text-sm bg-[#d500f910] text-neon-purple border border-[#d500f944] rounded-lg hover:bg-[#d500f920] hover:glow-purple transition font-bold uppercase tracking-widest">
+          Konfirmasi Pembayaran
+        </button>
+        <p class="text-[9px] text-gray-600 text-center mt-3 font-mono">Admin akan memverifikasi dan mengupdate status pesanan Anda</p>
+
+        <button onclick="goToRoute('cust-receipt')"
+                class="w-full mt-3 py-2 text-[10px] text-gray-500 hover:text-gray-300 transition font-mono uppercase">
+          ← Kembali ke Ringkasan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  ROUTE: ADMIN LOGIN                                                -->
+<!-- ================================================================ -->
+<div id="page-admin-login" class="page-route">
+  <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#0a0a18] border border-[#14143a] rounded-2xl p-8 glow-cyan animate-fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl animate-float inline-block">⛊</span>
+        <h1 class="text-xl font-black text-neon-cyan text-glow-cyan mt-2 tracking-wider font-mono">ADMIN ACCESS</h1>
+        <p class="text-[10px] text-gray-500 mt-1 font-mono uppercase tracking-widest">Super Admin Login</p>
+      </div>
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-5">
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">PIN Admin (6 Digit)</label>
+          <input type="password" id="admin-pin" required maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
+                 placeholder="••••••"
+                 class="w-full px-4 py-3 rounded-lg text-sm font-mono text-center tracking-[0.5em] text-lg"
+                 oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)">
+        </div>
+        <button type="submit"
+                class="btn-neon w-full py-3 text-sm bg-[#00e5ff10] text-neon-cyan border border-[#00e5ff44] rounded-lg hover:bg-[#00e5ff20] hover:glow-cyan transition font-bold uppercase tracking-widest">
+          Masuk Dashboard →
+        </button>
+        <p id="admin-login-error" class="hidden text-[10px] text-neon-pink text-center font-mono mt-2">PIN salah. Coba lagi.</p>
+      </form>
+      <div class="mt-5 text-center">
+        <a href="#" onclick="goToRoute('cust-onboarding')" class="text-[10px] text-gray-600 hover:text-gray-400 transition font-mono uppercase">← Kembali ke Customer</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  ROUTE: ADMIN DASHBOARD                                           -->
+<!-- ================================================================ -->
+<div id="page-admin" class="page-route">
+  <div class="flex h-screen overflow-hidden">
+    <!-- SIDEBAR -->
+    <aside class="w-64 flex-shrink-0 bg-[#090916] border-r border-[#151530] flex flex-col z-20">
+      <div class="px-5 py-6 border-b border-[#151530]">
+        <h1 class="text-lg font-bold tracking-wider font-mono">
+          <span class="text-neon-cyan text-glow-cyan">◈</span>
+          <span class="text-white ml-1.5">ARWAN</span><span class="text-neon-cyan">PAY</span>
+        </h1>
+        <p class="text-[10px] text-gray-500 mt-1 tracking-widest uppercase font-mono">Super Admin v2.0</p>
+      </div>
+      <nav class="flex-1 py-4 space-y-1 px-3">
+        <a href="#" onclick="switchAdminTab('orders')" id="admin-nav-orders" class="nav-link active flex items-center gap-3 px-4 py-2.5 rounded-r-md text-sm font-medium text-gray-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m5 7a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10z"/></svg>
+          Live Orders
+        </a>
+        <a href="#" onclick="switchAdminTab('products')" id="admin-nav-products" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-r-md text-sm font-medium text-gray-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Inventaris
+        </a>
+        <a href="#" onclick="goToRoute('cust-onboarding')" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-r-md text-sm font-medium text-gray-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Customer View →
+        </a>
+      </nav>
+      <div class="px-5 py-4 border-t border-[#151530] text-[10px] text-gray-600 font-mono">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-neon-green mr-1.5 animate-pulse"></span>
+        SYSTEM ONLINE
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="flex-shrink-0 h-14 bg-[#0a0a16] border-b border-[#151530] flex items-center justify-between px-6">
+        <div class="flex items-center gap-3">
+          <span id="admin-header-icon" class="text-neon-cyan text-xl">◈</span>
+          <h2 id="admin-header-title" class="text-sm font-semibold tracking-wide text-gray-200 uppercase font-mono">LIVE ORDER MONITOR</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="admin-clock" class="text-xs text-gray-500 font-mono">--:--:--</span>
+          <div class="flex items-center gap-2">
+            <span id="admin-conn-dot" class="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse"></span>
+            <span id="admin-conn-status" class="text-[10px] text-neon-green tracking-wider uppercase font-mono">Connected</span>
+          </div>
+        </div>
+      </header>
+      <div class="flex-1 overflow-y-auto p-6" id="admin-content-area"></div>
+    </main>
+  </div>
+
+  <!-- TERMINAL LOG -->
+  <div class="fixed bottom-0 left-64 right-0 z-30">
+    <button id="admin-terminal-toggle" onclick="toggleTerminal()"
+            class="absolute -top-8 left-4 bg-[#0f0f1e] border border-[#1a1a3a] border-b-0 rounded-t-md px-4 py-1.5 text-[10px] tracking-wider text-neon-cyan font-semibold hover:bg-[#14142a] transition font-mono">
+      ▼ TERMINAL
+    </button>
+    <div id="admin-terminal-body" class="bg-[#080812] border-t border-[#151530] h-40 overflow-hidden transition-all duration-300">
+      <div id="admin-terminal-log" class="p-3 h-full overflow-y-auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  ADMIN MODALS                                                     -->
+<!-- ================================================================ -->
+
+<!-- Modal: Add/Edit Product -->
+<div id="admin-product-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop" onclick="closeProductModalOutside(event)">
+  <div class="bg-[#0f0f1e] border border-[#1e1e44] rounded-xl w-full max-w-lg mx-4 glow-cyan animate-fade-in" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-[#1a1a3a]">
+      <h3 class="text-sm font-bold text-neon-cyan tracking-wide uppercase font-mono" id="admin-modal-title">TAMBAH PRODUK</h3>
+      <button onclick="closeProductModal()" class="text-gray-500 hover:text-red-400 transition text-xl leading-none">&times;</button>
+    </div>
+    <form id="admin-product-form" onsubmit="handleProductSubmit(event)" class="px-6 py-5 space-y-4">
+      <input type="hidden" id="admin-form-id" value="">
+      <div>
+        <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Nama Produk</label>
+        <input type="text" id="admin-form-nama" required placeholder="Masukkan nama produk" class="w-full px-3 py-2.5 rounded-md text-sm font-mono">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Harga (Rp)</label>
+          <input type="number" id="admin-form-harga" required placeholder="0" min="0" class="w-full px-3 py-2.5 rounded-md text-sm font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Stok</label>
+          <input type="number" id="admin-form-stok" required placeholder="0" min="0" class="w-full px-3 py-2.5 rounded-md text-sm font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">URL Gambar</label>
+        <input type="url" id="admin-form-gambar" placeholder="https://..." class="w-full px-3 py-2.5 rounded-md text-sm font-mono">
+      </div>
+      <div class="flex items-center gap-3 pt-1">
+        <label class="text-[10px] text-gray-400 uppercase tracking-wider font-mono">Aktif</label>
+        <input type="checkbox" id="admin-form-active" checked class="w-4 h-4 accent-[#00e5ff]">
+      </div>
+      <div class="flex justify-end gap-3 pt-3 border-t border-[#1a1a3a]">
+        <button type="button" onclick="closeProductModal()" class="px-5 py-2 text-xs text-gray-400 border border-[#2a2a50] rounded-md hover:border-gray-500 transition font-semibold uppercase tracking-wider">Batal</button>
+        <button type="submit" class="btn-neon px-6 py-2 text-xs bg-[#00e5ff15] text-neon-cyan border border-[#00e5ff44] rounded-md hover:bg-[#00e5ff20] hover:glow-cyan transition font-bold uppercase tracking-wider">
+          <span id="admin-modal-submit-text">Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit Stock -->
+<div id="admin-stock-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop" onclick="closeStockModalOutside(event)">
+  <div class="bg-[#0f0f1e] border border-[#1e1e44] rounded-xl w-full max-w-sm mx-4 glow-green animate-fade-in" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-[#1a1a3a]">
+      <h3 class="text-sm font-bold text-neon-green tracking-wide uppercase font-mono">UPDATE STOK</h3>
+      <button onclick="closeStockModal()" class="text-gray-500 hover:text-red-400 transition text-xl leading-none">&times;</button>
+    </div>
+    <form id="admin-stock-form" onsubmit="handleStockSubmit(event)" class="px-6 py-5 space-y-4">
+      <input type="hidden" id="admin-stock-id" value="">
+      <p id="admin-stock-name" class="text-xs text-gray-300 font-mono"></p>
+      <div>
+        <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-mono">Stok Baru</label>
+        <input type="number" id="admin-stock-value" required placeholder="0" min="0" class="w-full px-3 py-2.5 rounded-md text-sm font-mono">
+      </div>
+      <div class="flex justify-end gap-3 pt-3 border-t border-[#1a1a3a]">
+        <button type="button" onclick="closeStockModal()" class="px-5 py-2 text-xs text-gray-400 border border-[#2a2a50] rounded-md hover:border-gray-500 transition font-semibold uppercase tracking-wider">Batal</button>
+        <button type="submit" class="btn-neon px-6 py-2 text-xs bg-[#00e67615] text-neon-green border border-[#00e67644] rounded-md hover:bg-[#00e67620] hover:glow-green transition font-bold uppercase tracking-wider">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" style="position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;"></div>
+
+<!-- ================================================================ -->
+<!--  SCRIPTS                                                          -->
+<!-- ================================================================ -->
+<script type="module" src="admin.js"></script>
+</body>
+</html>
