@@ -1,6 +1,5 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { getAuth } from 'firebase-admin/auth';
 
 let privateKey = process.env.FIREBASE_PRIVATE_KEY || '';
 if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
@@ -23,4 +22,3 @@ if (!getApps().length) {
 }
 
 export const adminDb = getFirestore();
-export const adminAuth = getAuth();
