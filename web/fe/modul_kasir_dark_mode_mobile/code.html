@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AR-CASHIER - Sales</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "primary": "#4cece6",
+          "on-primary": "#003735",
+          "primary-container": "#00504d",
+          "on-primary-container": "#6ffef8",
+          "secondary": "#aebcc7",
+          "on-secondary": "#172731",
+          "secondary-container": "#2f3f4a",
+          "on-secondary-container": "#cad8e3",
+          "tertiary": "#8fd2ff",
+          "on-tertiary": "#00344f",
+          "tertiary-container": "#004b71",
+          "on-tertiary-container": "#cae6ff",
+          "error": "#ffb4ab",
+          "on-error": "#690005",
+          "error-container": "#93000a",
+          "on-error-container": "#ffdad6",
+          "background": "#051424",
+          "on-background": "#dfecf9",
+          "surface": "#051424",
+          "on-surface": "#dfecf9",
+          "surface-variant": "#3c4d5b",
+          "on-surface-variant": "#bbc7d5",
+          "outline": "#85919e",
+          "outline-variant": "#3c4d5b",
+          "shadow": "#000000",
+          "scrim": "#000000",
+          "inverse-surface": "#dfecf9",
+          "inverse-on-surface": "#28323f",
+          "inverse-primary": "#006a66",
+          "surface-dim": "#051424",
+          "surface-bright": "#2c3a4c",
+          "surface-container-lowest": "#010f1f",
+          "surface-container-low": "#0d1c2d",
+          "surface-container": "#112031",
+          "surface-container-high": "#1b2b3c",
+          "surface-container-highest": "#263547"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "sm": "0.125rem",
+          "md": "0.375rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "2xl": "1rem",
+          "3xl": "1.5rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "xs": "4px",
+          "sm": "8px",
+          "md": "16px",
+          "lg": "24px",
+          "xl": "32px",
+          "2xl": "48px",
+          "3xl": "64px",
+          "gutter": "16px"
+        },
+        "fontFamily": {
+          "display-lg": ["IBM Plex Sans", "sans-serif"],
+          "display-md": ["IBM Plex Sans", "sans-serif"],
+          "display-sm": ["IBM Plex Sans", "sans-serif"],
+          "headline-lg": ["IBM Plex Sans", "sans-serif"],
+          "headline-md": ["IBM Plex Sans", "sans-serif"],
+          "headline-sm": ["IBM Plex Sans", "sans-serif"],
+          "title-lg": ["IBM Plex Sans", "sans-serif"],
+          "title-md": ["IBM Plex Sans", "sans-serif"],
+          "title-sm": ["IBM Plex Sans", "sans-serif"],
+          "body-lg": ["IBM Plex Sans", "sans-serif"],
+          "body-md": ["IBM Plex Sans", "sans-serif"],
+          "body-sm": ["IBM Plex Sans", "sans-serif"],
+          "label-lg": ["IBM Plex Sans", "sans-serif"],
+          "label-md": ["IBM Plex Sans", "sans-serif"],
+          "label-sm": ["IBM Plex Sans", "sans-serif"]
+        },
+        "fontSize": {
+          "display-lg": ["57px", { "lineHeight": "64px", "fontWeight": "400" }],
+          "display-md": ["45px", { "lineHeight": "52px", "fontWeight": "400" }],
+          "display-sm": ["36px", { "lineHeight": "44px", "fontWeight": "400" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "400" }],
+          "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "400" }],
+          "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "400" }],
+          "title-lg": ["22px", { "lineHeight": "28px", "fontWeight": "400" }],
+          "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+          "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+          "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+          "label-sm": ["11px", { "lineHeight": "16px", "fontWeight": "500" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        /* Hide scrollbar for clean POS look */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background h-screen flex flex-col md:flex-row overflow-hidden font-body-md text-body-md antialiased dark">
+<!-- Desktop Side Navigation (Hidden on Mobile) -->
+<aside class="hidden md:flex h-screen w-64 fixed left-0 top-0 border-r border-outline-variant bg-surface flex-col py-md px-sm z-30">
+<div class="flex items-center gap-3 px-4 pb-lg border-b border-outline-variant mb-4">
+<span class="material-symbols-outlined text-[32px] text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<div>
+<h1 class="font-title-lg text-title-lg font-bold text-primary">AR-CASHIER</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Enterprise Suite</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-DEFAULT font-bold scale-95 duration-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-lg text-label-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-lg text-label-lg">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined">factory</span>
+<span class="font-label-lg text-label-lg">Production</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined">fitbit_check_small</span>
+<span class="font-label-lg text-label-lg">Personal Mode</span>
+</a>
+</nav>
+<button class="mt-auto w-full bg-primary text-on-primary py-3 rounded-DEFAULT font-label-lg text-label-lg font-bold hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm">
+            New Transaction
+        </button>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-full md:ml-64 relative pb-[80px] md:pb-0">
+<!-- Top App Bar (Mobile & Desktop) -->
+<header class="flex justify-between items-center w-full px-lg py-sm bg-surface border-b border-outline-variant docked full-width top-0 sticky z-40 h-16">
+<div class="flex items-center gap-3 md:hidden">
+<h1 class="font-title-lg text-title-lg font-bold text-primary">AR-CASHIER</h1>
+</div>
+<!-- Search Bar -->
+<div class="flex-1 max-w-md mx-auto md:ml-0 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container border border-outline-variant rounded-full py-2 pl-10 pr-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant transition-colors" placeholder="Search products..." type="text"/>
+</div>
+<div class="flex items-center gap-4 hidden md:flex">
+<button class="text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A small circular avatar placeholder image showing a minimalist stylized portrait illustration of an anonymous professional user in a light modern setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_KtF_Ce2DkTbWz8rLl9aSUW4XZKmAuIvwdMTCBV-tiw8FiF6kP6EIwU8oFCnmlEuR3030A_4OBBe_GwQkyRT9cVkl7tM2wTiYdTB7ZQtvlKzC6TiPZVfSE0t9_IF3Ao_QYTLeL8biCK6IDWai-GhX_7fOxD7wI_C2S1HwnAQLOuVxzEmQ0906ay5SOSF8hrbq29GhrwohJNK4YZVJG8Idp8aLICpm2DeHe1jqq76xzfAhrvLcwAut"/>
+</div>
+</div>
+</header>
+<!-- Product Grid & Cart Split (Desktop) / Stacked (Mobile) -->
+<div class="flex-1 flex flex-col md:flex-row overflow-hidden bg-background">
+<!-- Product Grid Area -->
+<section class="flex-1 overflow-y-auto p-4 md:p-gutter">
+<!-- Category Pills -->
+<div class="flex gap-2 overflow-x-auto pb-4 mb-4 hide-scrollbar">
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md">All Items</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">Beverages</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">Snacks</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">Meals</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">Desserts</button>
+</div>
+<!-- Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+<!-- Product Card 1 -->
+<div class="bg-surface-container rounded-DEFAULT border border-outline-variant overflow-hidden flex flex-col active:scale-95 transition-transform cursor-pointer group hover:shadow-sm">
+<div class="h-32 bg-surface-variant relative">
+<img class="w-full h-full object-cover" data-alt="A clean, well-lit product photograph of a modern glass bottle of iced latte coffee on a stark white background, high resolution, minimalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG5C55s3GddEPBIg03t-LdEZQ0VHQjemYseNCcGKArxJLSuimFs8GvdrDLJF8ntvDYXycTi0KCB9Y-M7-9tHL52bWxEdN9AikiEMGTCgw21y2Tpyt10YyMAwUEDCEe1Ny6UyJVWXreoesrfREUDfdNK1ranwjJCrlhdgwe6rXTQNiDG69ymkJQ-DJ2fCGD5nQq3I4ftvSYZNm-PT3JYZoh_xjtd7OEHJ-zAlInjcBYFT57LK-3BRK4"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded font-label-md text-label-md font-bold text-on-surface">$4.50</div>
+</div>
+<div class="p-3 flex justify-between items-center bg-surface-container">
+<div>
+<h3 class="font-body-lg text-body-lg font-medium text-on-surface line-clamp-1">Iced Latte</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Beverage</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="bg-surface-container rounded-DEFAULT border border-outline-variant overflow-hidden flex flex-col active:scale-95 transition-transform cursor-pointer group hover:shadow-sm">
+<div class="h-32 bg-surface-variant relative">
+<img class="w-full h-full object-cover" data-alt="A crisp product shot of a fresh artisan sandwich wrapped in minimalist brown paper, brightly lit against a light gray background, professional food photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTIKh2Jo1_Ofc0b7ZEFYWVLLEgMpmSsgiyH3Ww49BByh-LQK2IdhEsgLDkB3Gn19EcSbk6JqulodBbAbgiWHdyBjl2h5OMsl4DcaD7lUBtiXRiMbCUzMUmzbUUGn3_B6v9VpNecflRu6dl3nqbHDPDqU3kiqJfcAMgWq9FnwrNf1DH8O-H89HaQIXT4s_Axzj7H3kFbOVizf1VVbLFfrakc82ujxNPulMNJ-CjwTV2p44lI0Zh84qu"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded font-label-md text-label-md font-bold text-on-surface">$8.00</div>
+</div>
+<div class="p-3 flex justify-between items-center bg-surface-container">
+<div>
+<h3 class="font-body-lg text-body-lg font-medium text-on-surface line-clamp-1">Club Sandwich</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Meal</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="bg-surface-container rounded-DEFAULT border border-outline-variant overflow-hidden flex flex-col active:scale-95 transition-transform cursor-pointer group hover:shadow-sm">
+<div class="h-32 bg-surface-variant relative">
+<img class="w-full h-full object-cover" data-alt="A bright, clear photograph of a slice of layered chocolate cake on a simple modern white plate, soft diffused lighting, appetizing and neat." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfmSwlR0NHTpc7tpanCcWaIpd9IK3h0nVGK3aqzYnMb0EHZIA_eN0WBv7rXfPg7iPic9nNzvPzpMEB6ISTUruHhjaTKKuQOdtr9TlhWJ7qr4rhxK202zJEiu3wNRX-Do4Q8thyy_OTR7ukNma4BPRYA4h5ztgPnWqjb-PTez-aihJog0bPcJJIqACfNwmWfgbCYJx1OJkj3xJgB1f2idDeq1H4v5oVt21xrM9W5chdq5e3SAj6l1cL"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded font-label-md text-label-md font-bold text-on-surface">$5.50</div>
+</div>
+<div class="p-3 flex justify-between items-center bg-surface-container">
+<div>
+<h3 class="font-body-lg text-body-lg font-medium text-on-surface line-clamp-1">Chocolate Cake</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dessert</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="bg-surface-container rounded-DEFAULT border border-outline-variant overflow-hidden flex flex-col active:scale-95 transition-transform cursor-pointer group hover:shadow-sm">
+<div class="h-32 bg-surface-variant relative">
+<img class="w-full h-full object-cover" data-alt="A minimalist product image of a branded aluminum can of sparkling water with water droplets, sharp focus on a solid light pastel background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRCr9p64nHYArFpxAXR2xqc7mnlSd2l2vfbhz37sFtiFYl5jETA7_eIDLtxZAAarc8OkRgC5sBSAhKyusGD_AJms3zrrAghqp2HgYWxae3cvb-jdxzFM-5vTqmdhY087eP2UK0pUkbGlhnU_6dEupbI4WE8fccASXFzEsB7KE_idiZlhbhPyj-EjrPLfhZ17ZT-DrlsCXyF43PWq7vs_NT6qSI1DyOP7SHOKjcixjVU5TksrSfk33w"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded font-label-md text-label-md font-bold text-on-surface">$2.50</div>
+</div>
+<div class="p-3 flex justify-between items-center bg-surface-container">
+<div>
+<h3 class="font-body-lg text-body-lg font-medium text-on-surface line-clamp-1">Sparkling Water</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Beverage</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Cart Section (Docked bottom on mobile, side on desktop) -->
+<section class="w-full md:w-96 bg-surface-container border-t md:border-t-0 md:border-l border-outline-variant flex flex-col h-[442px] md:h-auto shrink-0 z-20">
+<div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container">
+<h2 class="font-title-lg text-title-lg font-bold text-on-surface">Current Order</h2>
+<span class="bg-surface-variant text-on-surface-variant px-2 py-1 rounded font-label-md text-label-md">Order #0042</span>
+</div>
+<!-- Cart Items List -->
+<div class="flex-1 overflow-y-auto p-4 space-y-3 bg-surface">
+<!-- Cart Item 1 -->
+<div class="flex justify-between items-center">
+<div class="flex-1">
+<p class="font-body-lg text-body-lg font-medium text-on-surface">Iced Latte</p>
+<p class="font-body-md text-body-md text-on-surface-variant">$4.50</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-body-lg text-body-lg w-4 text-center">2</span>
+<button class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<p class="font-title-md text-title-md font-bold text-on-surface w-16 text-right">$9.00</p>
+</div>
+</div>
+<!-- Cart Item 2 -->
+<div class="flex justify-between items-center">
+<div class="flex-1">
+<p class="font-body-lg text-body-lg font-medium text-on-surface">Club Sandwich</p>
+<p class="font-body-md text-body-md text-on-surface-variant">$8.00</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-body-lg text-body-lg w-4 text-center">1</span>
+<button class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<p class="font-title-md text-title-md font-bold text-on-surface w-16 text-right">$8.00</p>
+</div>
+</div>
+</div>
+<!-- Totals & Actions -->
+<div class="p-4 bg-surface-container border-t border-outline-variant shadow-[0_-4px_12px_rgba(0,0,0,0.5)]">
+<div class="flex justify-between items-center mb-2">
+<span class="font-body-md text-body-md text-on-surface-variant">Subtotal</span>
+<span class="font-body-lg text-body-lg text-on-surface">$17.00</span>
+</div>
+<div class="flex justify-between items-center mb-4">
+<span class="font-body-md text-body-md text-on-surface-variant">Tax (10%)</span>
+<span class="font-body-lg text-body-lg text-on-surface">$1.70</span>
+</div>
+<div class="flex justify-between items-center mb-6 pt-2 border-t border-outline-variant">
+<span class="font-title-lg text-title-lg font-bold text-on-surface">Total</span>
+<span class="font-title-lg text-title-lg font-bold text-primary">$18.70</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center justify-center gap-2 bg-surface-container border border-primary text-primary h-14 rounded-DEFAULT font-label-lg text-label-lg font-bold hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">edit_document</span>
+                            Input Pesanan
+                        </button>
+<button class="flex items-center justify-center gap-2 bg-primary text-on-primary h-14 rounded-DEFAULT font-label-lg text-label-lg font-bold hover:bg-primary-container hover:text-on-primary-container active:scale-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+                            Bayar
+                        </button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-16 px-2 pb-safe bg-surface border-t border-outline-variant md:hidden z-50">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-5 py-1 active:bg-surface-variant active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">point_of_sale</span>
+<span class="font-label-md text-label-md mt-1">Sales</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1 hover:text-on-surface active:bg-surface-variant active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">category</span>
+<span class="font-label-md text-label-md mt-1">Items</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1 hover:text-on-surface active:bg-surface-variant active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-md text-label-md mt-1">Reports</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-2 py-1 hover:text-on-surface active:bg-surface-variant active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-md text-label-md mt-1">Account</span>
+</a>
+</nav>
+</body></html>

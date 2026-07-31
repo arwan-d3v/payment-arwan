@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AR-CASHIER - Inventori</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "primary": "#00685f",
+                "on-primary-fixed-variant": "#005049",
+                "secondary-container": "#d5e3fd",
+                "outline-variant": "#bcc9c6",
+                "surface-bright": "#f5faf8",
+                "error-container": "#ffdad6",
+                "error": "#ba1a1a",
+                "on-primary": "#ffffff",
+                "secondary-fixed": "#d5e3fd",
+                "primary-fixed": "#89f5e7",
+                "on-secondary": "#ffffff",
+                "secondary-fixed-dim": "#b9c7e0",
+                "outline": "#6d7a77",
+                "inverse-primary": "#6bd8cb",
+                "on-primary-fixed": "#00201d",
+                "on-primary-container": "#f4fffc",
+                "surface-container-low": "#f0f5f2",
+                "surface": "#f5faf8",
+                "surface-container-high": "#e4e9e7",
+                "on-secondary-fixed": "#0d1c2f",
+                "tertiary": "#515c71",
+                "primary-container": "#008378",
+                "on-error-container": "#93000a",
+                "surface-dim": "#d6dbd9",
+                "tertiary-fixed-dim": "#bcc7de",
+                "surface-container-highest": "#dee4e1",
+                "on-secondary-fixed-variant": "#3a485c",
+                "secondary": "#515f74",
+                "inverse-surface": "#2c3130",
+                "inverse-on-surface": "#edf2f0",
+                "on-error": "#ffffff",
+                "tertiary-fixed": "#d8e3fb",
+                "on-tertiary-fixed-variant": "#3c475a",
+                "background": "#f5faf8",
+                "tertiary-container": "#6a758a",
+                "surface-container-lowest": "#ffffff",
+                "on-tertiary-fixed": "#111c2d",
+                "on-tertiary": "#ffffff",
+                "on-background": "#171d1c",
+                "primary-fixed-dim": "#6bd8cb",
+                "on-surface": "#171d1c",
+                "on-tertiary-container": "#fefcff",
+                "surface-tint": "#006a61",
+                "on-secondary-container": "#57657b",
+                "on-surface-variant": "#3d4947",
+                "surface-variant": "#dee4e1",
+                "surface-container": "#eaefed"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "lg": "24px",
+                "xl": "32px",
+                "md": "16px",
+                "2xl": "48px",
+                "gutter": "24px",
+                "xs": "8px",
+                "margin": "32px",
+                "sm": "12px",
+                "base": "4px"
+        },
+        "fontFamily": {
+                "label-sm": [
+                        "JetBrains Mono"
+                ],
+                "body-sm": [
+                        "Inter"
+                ],
+                "body-lg": [
+                        "Inter"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "headline-md": [
+                        "Inter"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "label-md": [
+                        "JetBrains Mono"
+                ],
+                "display-lg": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "label-sm": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "body-sm": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-lg": [
+                        "18px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-md": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-md": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "letterSpacing": "0.02em",
+                                "fontWeight": "500"
+                        }
+                ],
+                "display-lg": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+</head>
+<body class="bg-background dark:bg-inverse-surface text-on-background dark:text-inverse-on-surface font-body-md text-body-md antialiased flex h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface dark:bg-[#1a201f] text-primary dark:text-inverse-primary font-headline-md text-headline-md h-screen w-64 fixed left-0 top-0 border-r border-outline-variant dark:border-outline flex flex-col py-md px-sm z-50">
+<div class="mb-xl flex flex-col px-4">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary tracking-tight">AR-CASHIER</h1>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-outline uppercase tracking-widest mt-1">Enterprise Suite</span>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-primary-container text-on-secondary-container dark:text-on-primary-container rounded-lg font-bold hover:bg-surface-container-high dark:hover:bg-primary transition-colors scale-95 duration-100" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-md text-label-md">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">factory</span>
+<span class="font-label-md text-label-md">Production</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">fitbit_check_small</span>
+<span class="font-label-md text-label-md">Personal Mode</span>
+</a>
+</nav>
+<div class="mt-auto pt-lg border-t border-outline-variant dark:border-outline">
+<button class="w-full bg-primary dark:bg-inverse-primary text-on-primary dark:text-on-primary-fixed py-3 rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-primary-container dark:hover:bg-primary transition-colors shadow-sm">
+<span class="material-symbols-outlined">add</span>
+                New Transaction
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 flex-1 flex flex-col h-full bg-surface-container-low dark:bg-[#121615] overflow-y-auto">
+<!-- Header Section -->
+<header class="bg-surface dark:bg-[#1a201f] border-b border-outline-variant dark:border-outline px-lg py-md flex justify-between items-center sticky top-0 z-30">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface mb-1">Stok Barang Gudang Central</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-outline">Kelola inventori dan mutasi barang gudang utama.</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-outline">search</span>
+<input class="pl-10 pr-4 py-2 border border-outline-variant dark:border-outline rounded-md bg-surface-container-lowest dark:bg-[#202625] focus:ring-2 focus:ring-primary dark:focus:ring-inverse-primary focus:border-primary dark:focus:border-inverse-primary font-body-sm text-body-sm w-80 text-on-surface dark:text-inverse-on-surface transition-all" placeholder="Cari Kode atau Nama Barang..." type="text"/>
+</div>
+<button class="bg-primary dark:bg-inverse-primary text-on-primary dark:text-on-primary-fixed px-4 py-2 rounded-md font-label-md text-label-md flex items-center gap-2 hover:bg-primary-container dark:hover:bg-primary transition-colors h-[40px] shadow-sm">
+<span class="material-symbols-outlined">add_circle</span>
+                    Tambah Barang Baru
+                </button>
+</div>
+</header>
+<!-- Content Area -->
+<div class="p-lg flex-1">
+<!-- Filters & Summary -->
+<div class="flex gap-lg mb-lg">
+<!-- Filters -->
+<div class="bg-surface-container-lowest dark:bg-[#1a201f] p-md rounded-lg border border-outline-variant dark:border-outline shadow-[0_4px_12px_rgba(51,65,85,0.08)] dark:shadow-none flex-1 flex gap-md items-end">
+<div class="flex-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant dark:text-outline mb-2">Filter Kategori</label>
+<select class="w-full bg-transparent border-outline-variant dark:border-outline rounded-md font-body-sm text-body-sm text-on-surface dark:text-inverse-on-surface focus:ring-primary dark:focus:ring-inverse-primary focus:border-primary dark:focus:border-inverse-primary">
+<option class="dark:bg-[#1a201f]">Semua Kategori</option>
+<option class="dark:bg-[#1a201f]">Elektronik</option>
+<option class="dark:bg-[#1a201f]">Peralatan Kantor</option>
+<option class="dark:bg-[#1a201f]">Suku Cadang</option>
+</select>
+</div>
+<div class="flex-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant dark:text-outline mb-2">Filter Status</label>
+<select class="w-full bg-transparent border-outline-variant dark:border-outline rounded-md font-body-sm text-body-sm text-on-surface dark:text-inverse-on-surface focus:ring-primary dark:focus:ring-inverse-primary focus:border-primary dark:focus:border-inverse-primary">
+<option class="dark:bg-[#1a201f]">Semua Status</option>
+<option class="dark:bg-[#1a201f]">Stok Aman</option>
+<option class="dark:bg-[#1a201f]">Stok Menipis</option>
+<option class="dark:bg-[#1a201f]">Habis</option>
+</select>
+</div>
+<button class="border border-outline text-on-surface-variant dark:text-inverse-on-surface px-4 py-2 rounded-md font-label-md text-label-md hover:bg-surface-container dark:hover:bg-[#2c3130] transition-colors h-[40px] flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                        Terapkan
+                     </button>
+</div>
+<!-- KPI Mini Cards -->
+<div class="flex gap-md w-1/3">
+<div class="bg-surface-container-lowest dark:bg-[#1a201f] p-md rounded-lg border border-outline-variant dark:border-outline flex-1 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-outline">Total SKU Aktif</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface">1,248</span>
+<span class="text-primary dark:text-inverse-primary font-label-sm text-label-sm flex items-center"><span class="material-symbols-outlined text-[14px]">arrow_upward</span> 2.4%</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest dark:bg-[#1a201f] p-md rounded-lg border border-outline-variant dark:border-outline flex-1 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-outline">Peringatan Stok</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-md text-headline-md text-error dark:text-[#ffb4ab]">24</span>
+<span class="text-error dark:text-[#ffb4ab] font-label-sm text-label-sm flex items-center">Item Menipis</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Data Table -->
+<div class="bg-surface-container-lowest dark:bg-[#1a201f] rounded-lg border border-outline-variant dark:border-outline overflow-hidden shadow-[0_4px_12px_rgba(51,65,85,0.08)] dark:shadow-none">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container dark:bg-[#202625] font-label-sm text-label-sm text-on-surface-variant dark:text-outline uppercase tracking-wider sticky top-0">
+<tr>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium">Kode Barang</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium">Nama Barang</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium">Kategori</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium text-right">Jumlah Stok</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium text-center">Status</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium text-center">Mutasi</th>
+<th class="py-3 px-4 border-b border-outline-variant dark:border-outline font-medium text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface dark:text-inverse-on-surface divide-y divide-outline-variant dark:divide-outline">
+<!-- Row 1 (Normal Stock) -->
+<tr class="hover:bg-surface-container-low dark:hover:bg-[#262c2b] transition-colors group">
+<td class="py-2 px-4 font-label-md text-label-md text-tertiary dark:text-[#b4c5ff]">ITM-4092</td>
+<td class="py-2 px-4 font-medium">Proyektor BenQ 1080p</td>
+<td class="py-2 px-4 text-on-surface-variant dark:text-outline">Elektronik</td>
+<td class="py-2 px-4 text-right font-label-md text-label-md">45 Unit</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/20 dark:bg-primary-container text-primary-container dark:text-on-primary-container text-xs font-medium border border-primary-container/30 dark:border-primary-container">Aman</span>
+</td>
+<td class="py-2 px-4 text-center">
+<a class="text-secondary dark:text-[#b4c5ff] hover:text-primary dark:hover:text-inverse-primary transition-colors inline-flex items-center gap-1 text-xs font-medium" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span> Riwayat
+                                </a>
+</td>
+<td class="py-2 px-4 text-right opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="flex justify-end gap-2">
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-inverse-primary transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-secondary dark:hover:text-[#b4c5ff] transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Transfer">
+<span class="material-symbols-outlined text-[20px]">sync_alt</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-error dark:hover:text-[#ffb4ab] transition-colors rounded hover:bg-error-container dark:hover:bg-[#93000a]" title="Hapus">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 (Low Stock) -->
+<tr class="hover:bg-surface-container-low dark:hover:bg-[#262c2b] transition-colors group">
+<td class="py-2 px-4 font-label-md text-label-md text-tertiary dark:text-[#b4c5ff]">ITM-4093</td>
+<td class="py-2 px-4 font-medium">Tinta Printer Epson L Series Hitam</td>
+<td class="py-2 px-4 text-on-surface-variant dark:text-outline">Peralatan Kantor</td>
+<td class="py-2 px-4 text-right font-label-md text-label-md text-error dark:text-[#ffb4ab]">5 Botol</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-error-container dark:bg-[#93000a] text-error dark:text-[#ffdad6] text-xs font-medium border border-error/20 dark:border-[#93000a]">Menipis</span>
+</td>
+<td class="py-2 px-4 text-center">
+<a class="text-secondary dark:text-[#b4c5ff] hover:text-primary dark:hover:text-inverse-primary transition-colors inline-flex items-center gap-1 text-xs font-medium" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span> Riwayat
+                                </a>
+</td>
+<td class="py-2 px-4 text-right opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="flex justify-end gap-2">
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-inverse-primary transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-secondary dark:hover:text-[#b4c5ff] transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Transfer">
+<span class="material-symbols-outlined text-[20px]">sync_alt</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-error dark:hover:text-[#ffb4ab] transition-colors rounded hover:bg-error-container dark:hover:bg-[#93000a]" title="Hapus">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 (Normal Stock) -->
+<tr class="hover:bg-surface-container-low dark:hover:bg-[#262c2b] transition-colors group">
+<td class="py-2 px-4 font-label-md text-label-md text-tertiary dark:text-[#b4c5ff]">ITM-4094</td>
+<td class="py-2 px-4 font-medium">Kertas HVS A4 80gr Sinar Dunia</td>
+<td class="py-2 px-4 text-on-surface-variant dark:text-outline">Peralatan Kantor</td>
+<td class="py-2 px-4 text-right font-label-md text-label-md">120 Rim</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/20 dark:bg-primary-container text-primary-container dark:text-on-primary-container text-xs font-medium border border-primary-container/30 dark:border-primary-container">Aman</span>
+</td>
+<td class="py-2 px-4 text-center">
+<a class="text-secondary dark:text-[#b4c5ff] hover:text-primary dark:hover:text-inverse-primary transition-colors inline-flex items-center gap-1 text-xs font-medium" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span> Riwayat
+                                </a>
+</td>
+<td class="py-2 px-4 text-right opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="flex justify-end gap-2">
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-inverse-primary transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-secondary dark:hover:text-[#b4c5ff] transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Transfer">
+<span class="material-symbols-outlined text-[20px]">sync_alt</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-error dark:hover:text-[#ffb4ab] transition-colors rounded hover:bg-error-container dark:hover:bg-[#93000a]" title="Hapus">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 (Out of Stock) -->
+<tr class="hover:bg-surface-container-low dark:hover:bg-[#262c2b] transition-colors group">
+<td class="py-2 px-4 font-label-md text-label-md text-tertiary dark:text-[#b4c5ff]">ITM-4095</td>
+<td class="py-2 px-4 font-medium text-on-surface-variant dark:text-outline line-through">Kabel HDMI 5 Meter Gold Plated</td>
+<td class="py-2 px-4 text-on-surface-variant dark:text-outline">Elektronik</td>
+<td class="py-2 px-4 text-right font-label-md text-label-md text-on-surface-variant dark:text-outline">0 Pcs</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-surface-variant dark:bg-[#3d4947] text-on-surface-variant dark:text-inverse-on-surface text-xs font-medium border border-outline-variant dark:border-outline">Habis</span>
+</td>
+<td class="py-2 px-4 text-center">
+<a class="text-secondary dark:text-[#b4c5ff] hover:text-primary dark:hover:text-inverse-primary transition-colors inline-flex items-center gap-1 text-xs font-medium" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span> Riwayat
+                                </a>
+</td>
+<td class="py-2 px-4 text-right opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="flex justify-end gap-2">
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-inverse-primary transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-secondary dark:hover:text-[#b4c5ff] transition-colors rounded hover:bg-surface-container dark:hover:bg-[#2c3130]" title="Transfer">
+<span class="material-symbols-outlined text-[20px]">sync_alt</span>
+</button>
+<button class="p-1 text-on-surface-variant dark:text-outline hover:text-error dark:hover:text-[#ffb4ab] transition-colors rounded hover:bg-error-container dark:hover:bg-[#93000a]" title="Hapus">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination Footer -->
+<div class="bg-surface dark:bg-[#1a201f] px-4 py-3 border-t border-outline-variant dark:border-outline flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-outline">Menampilkan 1-10 dari 1,248 data</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-[#2c3130] disabled:opacity-50"><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="w-8 h-8 rounded bg-primary-container text-on-primary-container font-medium text-sm flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-[#2c3130] font-medium text-sm flex items-center justify-center">2</button>
+<button class="w-8 h-8 rounded text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-[#2c3130] font-medium text-sm flex items-center justify-center">3</button>
+<span class="px-2 text-on-surface-variant dark:text-outline">...</span>
+<button class="p-1 rounded text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-[#2c3130]"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

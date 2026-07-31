@@ -1,0 +1,313 @@
+'use client';
+
+import { Transaction } from '@/types/firestore';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { format } from 'date-fns';
+import { Check, MessageCircle, ExternalLink, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { approveTransactionAction, deleteTransactionAction } from '@/app/actions/posCheckout';
+import { toast } from 'sonner';
+
+interface GroupedInvoiceItem {
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  createdAt: Date;
+}
+
+interface GroupedInvoice {
+  id: string; // comma-separated transaction IDs
+  customerName: string;
+  customerPhone: string;
+  totalAmount: number;
+  createdAt: Date;
+  paymentMethod: string;
+  notes: string;
+  status: string;
+  originalIds: string[];
+  items: GroupedInvoiceItem[];
+}
+
+export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
+  const [transactions, setTransactions] = useState<Transaction[]>(initialData);
+  const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+
+  const toggleRow = (id: string) => {
+    setExpandedRows(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const groupedInvoices = useMemo(() => {
+    const groups: Record<string, GroupedInvoice> = {};
+    const walkIns: GroupedInvoice[] = [];
+
+    transactions.forEach(tx => {
+      const txItems = tx.items.map(item => ({ ...item, createdAt: tx.createdAt }));
+
+      const name = tx.customerName?.trim();
+      if (!name) {
+        walkIns.push({
+          id: tx.id,
+          customerName: '',
+          customerPhone: tx.customerPhone || '',
+          totalAmount: tx.totalAmount,
+          createdAt: tx.createdAt,
+          paymentMethod: tx.paymentMethod,
+          notes: tx.notes || '',
+          status: tx.status,
+          originalIds: [tx.id],
+          items: txItems
+        });
+      } else {
+        const key = name.toLowerCase();
+        if (!groups[key]) {
+          groups[key] = {
+            id: tx.id,
+            customerName: tx.customerName || '',
+            customerPhone: tx.customerPhone || '',
+            totalAmount: tx.totalAmount,
+            createdAt: tx.createdAt,
+            paymentMethod: tx.paymentMethod,
+            notes: tx.notes || '',
+            status: tx.status,
+            originalIds: [tx.id],
+            items: txItems
+          };
+        } else {
+          const group = groups[key];
+          group.originalIds.push(tx.id);
+          group.id = group.originalIds.join(',');
+          group.totalAmount += tx.totalAmount;
+          group.items.push(...txItems);
+          if (tx.createdAt > group.createdAt) group.createdAt = tx.createdAt;
+          if (group.paymentMethod !== tx.paymentMethod) group.paymentMethod = 'MULTIPLE';
+          if (tx.notes && !group.notes.includes(tx.notes)) group.notes += (group.notes ? ' | ' : '') + tx.notes;
+          if (tx.status !== 'COMPLETED') group.status = 'PENDING';
+        }
+      }
+    });
+
+    return [...Object.values(groups), ...walkIns].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }, [transactions]);
+
+
+  const formatCurrency = (val: number) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
+  };
+
+  const handleMarkAsPaid = async (group: GroupedInvoice) => {
+    setIsProcessing(group.id);
+    let successCount = 0;
+
+    for (const id of group.originalIds) {
+      const result = await approveTransactionAction(id);
+      if (result.success) successCount++;
+    }
+
+    if (successCount > 0) {
+      toast.success('Invoice Paid', {
+        description: `Successfully processed ${successCount} transactions.`
+      });
+      setTransactions(prev => prev.map(inv => group.originalIds.includes(inv.id) ? { ...inv, status: 'COMPLETED' } : inv));
+    } else {
+      toast.error('Failed to update invoices');
+    }
+    setIsProcessing(null);
+  };
+
+  const handleDelete = async (group: GroupedInvoice) => {
+    if (!confirm('Are you sure you want to cancel and delete this transaction group? Stock will be restored.')) return;
+    
+    setIsProcessing(group.id);
+    let successCount = 0;
+
+    for (const id of group.originalIds) {
+      const result = await deleteTransactionAction(id);
+      if (result.success) successCount++;
+    }
+
+    if (successCount > 0) {
+      toast.success('Transaction(s) Deleted', {
+        description: `Successfully removed ${successCount} transactions and restored stock.`
+      });
+      setTransactions(prev => prev.filter(inv => !group.originalIds.includes(inv.id)));
+    } else {
+      toast.error('Failed to delete transactions');
+    }
+    setIsProcessing(null);
+  };
+
+  const handleSendWA = (group: GroupedInvoice) => {
+    if (!group.customerPhone) {
+      toast.error('No phone number attached to this invoice');
+      return;
+    }
+
+    let phone = group.customerPhone.replace(/\D/g, '');
+    if (phone.startsWith('0')) {
+      phone = '62' + phone.substring(1);
+    } else if (!phone.startsWith('62')) {
+      phone = '62' + phone;
+    }
+
+    const host = window.location.origin;
+    const invoiceUrl = `${host}/invoice/${group.id}`;
+    const amount = formatCurrency(group.totalAmount);
+    const customer = group.customerName || 'Bapak/Ibu';
+
+    const message = `Halo ${customer},\n\nIni adalah faktur/invoice pembelian Anda dari *AR-STORE* sebesar *${amount}*.\n\nSilakan klik link berikut untuk melihat rincian dan instruksi pembayaran digital Anda:\n${invoiceUrl}\n\nTerima kasih atas kepercayaannya!`;
+    const encodedMessage = encodeURIComponent(message);
+
+    const waLink = `https://wa.me/${phone}?text=${encodedMessage}`;
+    window.open(waLink, '_blank');
+  };
+
+  return (
+    <Card className="shadow-sm border-border bg-card">
+      <CardHeader>
+        <CardTitle className="font-mono">Verification & Receivables Ledger</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="text-xs text-muted-foreground uppercase bg-muted/50">
+              <tr>
+                <th className="px-6 py-4 rounded-tl-xl w-10"></th>
+                <th className="px-6 py-4">Payee / Customer</th>
+                <th className="px-6 py-4">Method & Date</th>
+                <th className="px-6 py-4">Amount</th>
+                <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4 rounded-tr-xl text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {groupedInvoices.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
+                    No invoices found.
+                  </td>
+                </tr>
+              ) : (
+                groupedInvoices.map((inv) => (
+                  <div key={inv.id} className="contents">
+                    <tr className="border-b border-border/50 last:border-0 hover:bg-muted/20 transition-colors">
+                      <td className="px-6 py-4">
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => toggleRow(inv.id)}>
+                          {expandedRows[inv.id] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        </Button>
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="font-semibold text-foreground flex items-center gap-2">
+                          {inv.customerName || 'Regular Walk-in'}
+                          {inv.originalIds.length > 1 && (
+                            <Badge variant="outline" className="text-[10px] h-5 bg-primary/10 text-primary border-primary/20">
+                              {inv.originalIds.length} Txs
+                            </Badge>
+                          )}
+                        </p>
+                        {inv.customerPhone && <p className="text-xs text-muted-foreground">{inv.customerPhone}</p>}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge variant="secondary" className="text-[10px] uppercase font-bold">{inv.paymentMethod}</Badge>
+                          <span className="font-medium text-foreground text-xs">{format(inv.createdAt, 'dd MMM, HH:mm')}</span>
+                        </div>
+                        {inv.notes && <p className="text-xs text-muted-foreground max-w-[200px] truncate">{inv.notes}</p>}
+                      </td>
+                      <td className="px-6 py-4 font-mono font-bold text-primary">
+                        {formatCurrency(inv.totalAmount)}
+                      </td>
+                      <td className="px-6 py-4">
+                        <Badge 
+                          variant="outline" 
+                          className={`text-[10px] uppercase border-0 ${
+                            inv.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-destructive/10 text-destructive'
+                          }`}
+                        >
+                          {inv.status}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4 text-right space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 px-2 border-primary/20 hover:bg-primary/10 text-primary"
+                          onClick={() => window.open(`/invoice/${inv.id}`, '_blank')}
+                        >
+                          <ExternalLink size={14} className="mr-1" /> View
+                        </Button>
+                        
+                        {inv.customerPhone && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2 border-emerald-500/20 hover:bg-emerald-500/10 text-emerald-600"
+                            onClick={() => handleSendWA(inv)}
+                          >
+                            <MessageCircle size={14} className="mr-1" /> WA
+                          </Button>
+                        )}
+
+                        {(inv.status === 'UNPAID' || inv.status === 'PENDING') && (
+                          <>
+                            <Button
+                              size="sm"
+                              className="h-8 px-2"
+                              onClick={() => handleMarkAsPaid(inv)}
+                              disabled={isProcessing === inv.id}
+                            >
+                              <Check size={14} className="mr-1" />
+                              {isProcessing === inv.id ? '...' : 'Approve'}
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 px-2 border-destructive/20 hover:bg-destructive/10 text-destructive"
+                              onClick={() => handleDelete(inv)}
+                              disabled={isProcessing === inv.id}
+                            >
+                              <Trash2 size={14} />
+                            </Button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                    
+                    {/* Expanded Details Row */}
+                    {expandedRows[inv.id] && (
+                      <tr className="bg-muted/10 border-b border-border/50">
+                        <td colSpan={6} className="px-6 py-4">
+                          <div className="pl-12">
+                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Purchased Items Details</p>
+                            <div className="space-y-3">
+                              {inv.items.map((item, idx) => (
+                                <div key={idx} className="flex justify-between items-center text-sm border-b border-border/30 pb-2 last:border-0 last:pb-0">
+                                  <div>
+                                    <p className="font-medium text-foreground">{item.name}</p>
+                                    <p className="text-xs text-muted-foreground flex gap-3">
+                                      <span>{format(item.createdAt, 'dd MMM yyyy, HH:mm')}</span>
+                                      <span>{item.quantity} x {formatCurrency(item.unitPrice)}</span>
+                                    </p>
+                                  </div>
+                                  <p className="font-mono font-medium">{formatCurrency(item.subtotal)}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </div>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

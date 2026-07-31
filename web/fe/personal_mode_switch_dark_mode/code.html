@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AR-CASHIER - Personal Mode</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#1a2c42",
+                        "surface-dim": "#051424",
+                        "surface-container-lowest": "#010f1f",
+                        "on-background": "#e2e8f0",
+                        "surface-container-high": "#1a2c42",
+                        "background": "#051424",
+                        "on-surface": "#e2e8f0",
+                        "on-secondary-container": "#cbd5e1",
+                        "inverse-primary": "#0d9488",
+                        "surface": "#051424",
+                        "on-secondary-fixed-variant": "#94a3b8",
+                        "on-secondary": "#051424",
+                        "on-tertiary-fixed-variant": "#94a3b8",
+                        "secondary-fixed-dim": "#475569",
+                        "tertiary-fixed": "#334155",
+                        "on-tertiary-container": "#f1f5f9",
+                        "on-tertiary-fixed": "#e2e8f0",
+                        "surface-container-low": "#0d1c2d",
+                        "outline-variant": "#334155",
+                        "surface-container": "#112236",
+                        "primary": "#2dd4bf",
+                        "inverse-on-surface": "#0f172a",
+                        "on-secondary-fixed": "#e2e8f0",
+                        "tertiary": "#818cf8",
+                        "primary-container": "#115e59",
+                        "primary-fixed": "#5eead4",
+                        "outline": "#64748b",
+                        "on-surface-variant": "#94a3b8",
+                        "on-tertiary": "#051424",
+                        "on-primary-fixed": "#042f2e",
+                        "tertiary-container": "#3730a3",
+                        "inverse-surface": "#f1f5f9",
+                        "secondary-fixed": "#cbd5e1",
+                        "tertiary-fixed-dim": "#4f46e5",
+                        "secondary-container": "#1e293b",
+                        "secondary": "#94a3b8",
+                        "primary-fixed-dim": "#14b8a6",
+                        "on-primary-fixed-variant": "#134e4a",
+                        "surface-container-highest": "#24374f",
+                        "error-container": "#7f1d1d",
+                        "error": "#ef4444",
+                        "on-error-container": "#fecaca",
+                        "surface-bright": "#2c3a4c",
+                        "on-primary": "#042f2e",
+                        "surface-tint": "#2dd4bf",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#ccfbf1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "4px",
+                        "lg": "4px",
+                        "xl": "4px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "md": "16px",
+                        "2xl": "48px",
+                        "lg": "24px",
+                        "base": "4px",
+                        "sm": "12px",
+                        "xs": "8px",
+                        "gutter": "24px",
+                        "margin": "32px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["'IBM Plex Sans'"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-lg": ["'IBM Plex Sans'"],
+                        "body-sm": ["'IBM Plex Sans'"],
+                        "body-md": ["'IBM Plex Sans'"],
+                        "display-lg": ["'IBM Plex Sans'"],
+                        "body-lg": ["'IBM Plex Sans'"],
+                        "headline-lg-mobile": ["'IBM Plex Sans'"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #051424; color: #e2e8f0; }
+        .soft-shadow { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+        .glass-panel { background: rgba(5, 20, 36, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="font-body-md text-body-md bg-surface text-on-surface h-screen overflow-hidden flex">
+<!-- SideNavBar (from JSON) -->
+<nav class="h-screen w-64 fixed left-0 top-0 bg-surface border-r border-outline-variant flex flex-col py-md px-sm z-30 hidden md:flex">
+<div class="mb-lg px-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-on-primary font-headline-md">A</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary truncate">AR-CASHIER</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Enterprise Suite</p>
+</div>
+</div>
+<div class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-md text-label-md">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">factory</span>
+<span class="font-label-md text-label-md">Production</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold scale-95 duration-100" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fitbit_check_small</span>
+<span class="font-label-md text-label-md">Personal Mode</span>
+</a>
+</div>
+<button class="mt-auto flex items-center justify-center gap-2 w-full py-3 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">add</span>
+            New Transaction
+        </button>
+</nav>
+<!-- Main Canvas -->
+<main class="flex-1 ml-0 md:ml-64 h-full overflow-y-auto bg-surface relative">
+<!-- Header / TopAppBar -->
+<header class="sticky top-0 z-20 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-lg py-md flex justify-between items-center">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary">Personal Wealth Hub</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Owner's Executive Overview</p>
+</div>
+<div class="flex items-center gap-6">
+<!-- Personal Mode Toggle -->
+<div class="flex items-center gap-3 bg-surface-container-high px-4 py-2 rounded-full border border-outline-variant">
+<span class="font-label-md text-label-md text-on-surface">Personal Mode</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-container-highest after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary after:border-gray-500 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-secondary-container overflow-hidden border border-outline-variant">
+<img alt="Owner Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a business executive in a modern office setting. The lighting is bright and clean, emphasizing a corporate modern aesthetic with soft shadows. The color palette focuses on neutral grays and whites, matching the light mode UI design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIojRUgZadQAaay-XFxexU7xMrsL1iLOuic9O-48UO6CUcCgFg1oeTrWitJ9YkC0eYfpxwBmY0FI_dWrIyMWQblsBCSClg4W6PZnMyZBiCRBOPs4Bn_1XjU3_I_1Her9N-kOvi8qTRfkkc6AYLjmyDLCrpXslH7whs3Wx-5mMqOAERZc7qll9vj5RYglWFBjbPPESs6hjJa0ocFioqsfdwKv6BLp5yB8Tn77MXbPkZu80WgIoBUnI4"/>
+</div>
+</div>
+</div>
+</header>
+<div class="p-lg max-w-[1600px] mx-auto space-y-lg">
+<!-- Bento Grid Top Row: KPIs -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<!-- Total Dividen -->
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant soft-shadow flex flex-col justify-between h-32 relative overflow-hidden">
+<div class="absolute right-0 top-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-[64px]">payments</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Dividen Bulan Ini</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">Rp 450M</span>
+</div>
+<div class="flex items-center gap-1 text-primary-fixed-dim">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span class="font-label-sm text-label-sm">+12.5% vs Last Month</span>
+</div>
+</div>
+<!-- Gaji Owner -->
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant soft-shadow flex flex-col justify-between h-32 relative overflow-hidden">
+<div class="absolute right-0 top-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-[64px]">account_balance_wallet</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Gaji Owner (YTD)</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">Rp 1.2B</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span class="font-label-sm text-label-sm">Disbursed Successfully</span>
+</div>
+</div>
+<!-- Proyeksi -->
+<div class="bg-primary-container rounded-xl p-md border border-primary soft-shadow flex flex-col justify-between h-32 text-on-primary-container relative overflow-hidden">
+<div class="absolute right-0 top-0 p-4 opacity-20">
+<span class="material-symbols-outlined text-[64px]">monitoring</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider">Proyeksi Laba Bersih Pribadi</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg">Rp 2.8B</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm opacity-90">Projected EOY 2024</span>
+</div>
+</div>
+</div>
+<!-- Main Layout Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Left Column (Spans 2) -->
+<div class="lg:col-span-2 space-y-lg">
+<!-- Uang Bisnis vs Pribadi Chart Area -->
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant soft-shadow h-[400px] flex flex-col">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Asset Allocation: Business vs Personal</h3>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<div class="flex-1 relative rounded-lg bg-surface-container overflow-hidden flex items-end p-4 gap-4">
+<!-- Simulated Bar Chart -->
+<div class="w-1/2 bg-primary h-[80%] rounded-t-lg relative group">
+<div class="absolute -top-8 left-1/2 transform -translate-x-1/2 font-label-md text-label-md text-primary opacity-0 group-hover:opacity-100 transition-opacity">65%</div>
+</div>
+<div class="w-1/2 bg-secondary-container h-[40%] rounded-t-lg relative group">
+<div class="absolute -top-8 left-1/2 transform -translate-x-1/2 font-label-md text-label-md text-secondary opacity-0 group-hover:opacity-100 transition-opacity">35%</div>
+</div>
+<!-- Legend -->
+<div class="absolute top-4 right-4 bg-surface/80 p-2 rounded backdrop-blur text-sm flex flex-col gap-2">
+<div class="flex items-center gap-2"><div class="w-3 h-3 bg-primary rounded-full"></div>Business Retained</div>
+<div class="flex items-center gap-2"><div class="w-3 h-3 bg-secondary-container rounded-full"></div>Personal Wealth</div>
+</div>
+</div>
+</div>
+<!-- Wealth Portfolio Integration -->
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant soft-shadow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-md">Wealth Portfolio Integration</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="p-4 rounded-lg bg-surface flex flex-col gap-2 border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary">real_estate_agent</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Real Estate</span>
+<span class="font-headline-md text-headline-md-mobile text-on-surface">Rp 15B</span>
+</div>
+<div class="p-4 rounded-lg bg-surface flex flex-col gap-2 border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary">show_chart</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Stocks &amp; Bonds</span>
+<span class="font-headline-md text-headline-md-mobile text-on-surface">Rp 8.2B</span>
+</div>
+<div class="p-4 rounded-lg bg-surface flex flex-col gap-2 border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary">savings</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Liquid Cash</span>
+<span class="font-headline-md text-headline-md-mobile text-on-surface">Rp 4.5B</span>
+</div>
+<div class="p-4 rounded-lg bg-surface flex flex-col gap-2 border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary">diamond</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Alternative</span>
+<span class="font-headline-md text-headline-md-mobile text-on-surface">Rp 1.1B</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column -->
+<div class="space-y-lg">
+<!-- Daily Action Tracker -->
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant soft-shadow h-full flex flex-col">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Daily Action Tracker</h3>
+<span class="bg-primary/20 text-primary px-2 py-1 rounded-full font-label-sm text-label-sm">3 Pending</span>
+</div>
+<div class="flex-1 space-y-4 overflow-y-auto pr-2">
+<!-- Action Item -->
+<div class="p-3 rounded-lg border border-outline-variant hover:border-primary transition-colors cursor-pointer group">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant group-hover:border-primary flex-shrink-0 mt-1"></div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Approve Q3 Dividend Payout</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Requires signature for Rp 450M transfer to personal holding.</p>
+<span class="inline-block mt-2 font-label-sm text-label-sm text-error bg-error-container px-2 py-0.5 rounded">High Priority</span>
+</div>
+</div>
+</div>
+<!-- Action Item -->
+<div class="p-3 rounded-lg border border-outline-variant hover:border-primary transition-colors cursor-pointer group">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant group-hover:border-primary flex-shrink-0 mt-1"></div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Review Tax Strategy</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Meeting with consultant regarding corporate vs personal tax optimization.</p>
+<span class="inline-block mt-2 font-label-sm text-label-sm text-on-surface-variant bg-surface-variant px-2 py-0.5 rounded">Tomorrow, 10:00 AM</span>
+</div>
+</div>
+</div>
+<!-- Action Item -->
+<div class="p-3 rounded-lg border border-outline-variant hover:border-primary transition-colors cursor-pointer group">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant group-hover:border-primary flex-shrink-0 mt-1"></div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Property Investment CapEx</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Approve initial downpayment for new retail space acquisition.</p>
+</div>
+</div>
+</div>
+</div>
+<button class="mt-4 w-full py-2 bg-surface-container text-on-surface font-label-md text-label-md rounded hover:bg-surface-variant transition-colors border border-outline-variant">
+                            View All Actions
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
