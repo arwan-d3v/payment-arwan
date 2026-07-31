@@ -31,12 +31,12 @@ export async function processCheckout({ tenantId, branchId, cashierId, items, pa
   try {
     let finalTransactionId = '';
 
-    await adminDb.runTransaction(async (transaction) => {
+    await adminDb.runTransaction(async (transaction: any) => {
       // 1. Read phase: get all products to check stock
       const productRefs = items.map(item => adminDb.collection('products').doc(item.productId));
       const productDocs = await transaction.getAll(...productRefs);
 
-      const productsData = productDocs.map((doc, index) => {
+      const productsData = productDocs.map((doc: any, index: number) => {
         if (!doc.exists) {
           throw new Error(`Product ${items[index].name} does not exist`);
         }
@@ -44,7 +44,7 @@ export async function processCheckout({ tenantId, branchId, cashierId, items, pa
       });
 
       // Verify stock and check tenant/branch integrity
-      productsData.forEach((p, index) => {
+      productsData.forEach((p: any, index: number) => {
         const item = items[index];
         const currentStock = p.data?.stockCount || 0;
         
@@ -63,7 +63,7 @@ export async function processCheckout({ tenantId, branchId, cashierId, items, pa
       finalTransactionId = newTransactionRef.id;
 
       // a. Deduct stock
-      productsData.forEach((p, index) => {
+      productsData.forEach((p: any, index: number) => {
         const item = items[index];
         const newStock = (p.data?.stockCount || 0) - item.quantity;
         transaction.update(p.ref, { 

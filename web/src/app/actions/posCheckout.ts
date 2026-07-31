@@ -36,7 +36,7 @@ export async function approveTransactionAction(transactionId: string) {
 
 export async function deleteTransactionAction(transactionId: string) {
   try {
-    await adminDb.runTransaction(async (transaction) => {
+    await adminDb.runTransaction(async (transaction: any) => {
       const txRef = adminDb.collection('transactions').doc(transactionId);
       const txDoc = await transaction.get(txRef);
 
@@ -54,7 +54,7 @@ export async function deleteTransactionAction(transactionId: string) {
       const productDocs = productRefs.length > 0 ? await transaction.getAll(...productRefs) : [];
 
       // 2. Restore stocks and write logs
-      productDocs.forEach((pDoc, index) => {
+      productDocs.forEach((pDoc: any, index: number) => {
         if (pDoc.exists) {
           const item = items[index];
           const data = pDoc.data() as any;
