@@ -1,4 +1,6 @@
-import * as admin from 'firebase-admin';
+import { initializeApp, getApps, cert } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 
 let privateKey = process.env.FIREBASE_PRIVATE_KEY || '';
 if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
@@ -6,13 +8,10 @@ if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
 }
 privateKey = privateKey.replace(/\\n/g, '\n');
 
-// @ts-ignore
-if (!admin.apps.length) {
+if (!getApps().length) {
   try {
-    // @ts-ignore
-    admin.initializeApp({
-      // @ts-ignore
-      credential: admin.credential.cert({
+    initializeApp({
+      credential: cert({
         projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey: privateKey,
@@ -23,7 +22,5 @@ if (!admin.apps.length) {
   }
 }
 
-// @ts-ignore
-export const adminDb = admin.firestore();
-// @ts-ignore
-export const adminAuth = admin.auth();
+export const adminDb = getFirestore();
+export const adminAuth = getAuth();
