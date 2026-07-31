@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Package, Factory, ShoppingCart, BookOpen, Lock, LockOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LangToggle } from '@/components/LangToggle';
 import { useAuth } from '@/lib/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 
@@ -95,8 +96,11 @@ export function AppSidebar() {
           Launch Cashier & Stock
         </Link>
         <div className="flex items-center justify-between px-1">
-          <span className="text-sm font-medium text-muted-foreground">Theme</span>
-          <ThemeToggle />
+          <span className="text-sm font-medium text-muted-foreground">Theme & Lang</span>
+          <div className="flex items-center gap-2">
+            <LangToggle />
+            <ThemeToggle />
+          </div>
         </div>
       </div>
     </aside>

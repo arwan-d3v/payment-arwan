@@ -19,10 +19,19 @@ export default async function LedgerPage() {
       const data = doc.data();
       // Show if it's PENDING (Cash/QRIS), UNPAID (Invoice), or if it's an INVOICE (to see history)
       if (data.status === 'PENDING' || data.status === 'UNPAID' || data.paymentMethod === 'INVOICE') {
+        let parsedDate = new Date();
+        if (data.createdAt) {
+          if (typeof data.createdAt.toDate === 'function') {
+            parsedDate = data.createdAt.toDate();
+          } else {
+            parsedDate = new Date(data.createdAt);
+          }
+        }
+        
         invoices.push({
           ...data,
           id: doc.id,
-          createdAt: data.createdAt.toDate(),
+          createdAt: parsedDate,
         } as Transaction);
       }
     });
@@ -33,12 +42,7 @@ export default async function LedgerPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">Buku Besar (Ledger)</h2>
-        <p className="text-muted-foreground">Manage your customer receivables, invoices, and payment statuses.</p>
-      </div>
-
+    <div className="w-full">
       <LedgerClient initialData={invoices} />
     </div>
   );

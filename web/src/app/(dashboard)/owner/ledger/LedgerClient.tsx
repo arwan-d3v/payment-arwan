@@ -1,7 +1,7 @@
 'use client';
 
 import { Transaction } from '@/types/firestore';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
@@ -9,6 +9,7 @@ import { Check, MessageCircle, ExternalLink, Trash2, ChevronDown, ChevronUp } fr
 import { useState, useMemo } from 'react';
 import { approveTransactionAction, deleteTransactionAction } from '@/app/actions/posCheckout';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface GroupedInvoiceItem {
   name: string;
@@ -32,6 +33,7 @@ interface GroupedInvoice {
 }
 
 export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
+  const { t } = useTranslation();
   const [transactions, setTransactions] = useState<Transaction[]>(initialData);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
@@ -166,40 +168,40 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
   };
 
   return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-3xl font-bold tracking-tight text-foreground">{t('ledger.title')}</h2>
+        <p className="text-muted-foreground">{t('ledger.desc')}</p>
+      </div>
+
     <Card className="shadow-sm border-border bg-card">
-      <CardHeader>
-        <CardTitle className="font-mono">Verification & Receivables Ledger</CardTitle>
+      <CardHeader className="pb-0">
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs text-muted-foreground uppercase bg-muted/50">
-              <tr>
-                <th className="px-6 py-4 rounded-tl-xl w-10"></th>
-                <th className="px-6 py-4">Payee / Customer</th>
-                <th className="px-6 py-4">Method & Date</th>
-                <th className="px-6 py-4">Amount</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 rounded-tr-xl text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groupedInvoices.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
-                    No invoices found.
-                  </td>
-                </tr>
-              ) : (
-                groupedInvoices.map((inv) => (
-                  <div key={inv.id} className="contents">
-                    <tr className="border-b border-border/50 last:border-0 hover:bg-muted/20 transition-colors">
-                      <td className="px-6 py-4">
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => toggleRow(inv.id)}>
-                          {expandedRows[inv.id] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </Button>
-                      </td>
-                      <td className="px-6 py-4">
+        <div className="w-full text-sm">
+          {/* Desktop Header */}
+          <div className="hidden lg:grid grid-cols-[40px_2fr_2fr_1.5fr_1fr_1.5fr] gap-4 px-6 py-4 text-xs text-muted-foreground uppercase bg-muted/50 rounded-t-xl border-b border-border">
+            <div></div>
+            <div>Payee / Customer</div>
+            <div>Method & Date</div>
+            <div>Amount</div>
+            <div>Status</div>
+            <div className="text-right">Actions</div>
+          </div>
+          
+          <div className="flex flex-col divide-y divide-border/50">
+            {groupedInvoices.length === 0 ? (
+              <div className="px-6 py-8 text-center text-muted-foreground">
+                No invoices found.
+              </div>
+            ) : (
+              groupedInvoices.map((inv) => (
+                <div key={inv.id} className="flex flex-col transition-colors hover:bg-muted/20">
+                  {/* Main Row */}
+                  <div className="flex flex-col lg:grid lg:grid-cols-[40px_2fr_2fr_1.5fr_1fr_1.5fr] gap-4 p-4 lg:px-6 lg:items-center">
+                    {/* Mobile: Top header with status & amount */}
+                    <div className="flex lg:hidden justify-between items-start mb-2">
+                      <div className="flex flex-col">
                         <p className="font-semibold text-foreground flex items-center gap-2">
                           {inv.customerName || 'Regular Walk-in'}
                           {inv.originalIds.length > 1 && (
@@ -209,105 +211,140 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
                           )}
                         </p>
                         {inv.customerPhone && <p className="text-xs text-muted-foreground">{inv.customerPhone}</p>}
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="secondary" className="text-[10px] uppercase font-bold">{inv.paymentMethod}</Badge>
-                          <span className="font-medium text-foreground text-xs">{format(inv.createdAt, 'dd MMM, HH:mm')}</span>
-                        </div>
-                        {inv.notes && <p className="text-xs text-muted-foreground max-w-[200px] truncate">{inv.notes}</p>}
-                      </td>
-                      <td className="px-6 py-4 font-mono font-bold text-primary">
-                        {formatCurrency(inv.totalAmount)}
-                      </td>
-                      <td className="px-6 py-4">
+                      </div>
+                      <div className="text-right">
+                        <div className="font-mono font-bold text-primary">{formatCurrency(inv.totalAmount)}</div>
                         <Badge 
                           variant="outline" 
-                          className={`text-[10px] uppercase border-0 ${
+                          className={`text-[10px] uppercase border-0 mt-1 ${
                             inv.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-destructive/10 text-destructive'
                           }`}
                         >
                           {inv.status}
                         </Badge>
-                      </td>
-                      <td className="px-6 py-4 text-right space-x-2">
+                      </div>
+                    </div>
+
+                    {/* Desktop columns & Mobile extra details */}
+                    <div className="hidden lg:block">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => toggleRow(inv.id)}>
+                        {expandedRows[inv.id] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </Button>
+                    </div>
+                    
+                    <div className="hidden lg:block">
+                      <p className="font-semibold text-foreground flex items-center gap-2">
+                        {inv.customerName || 'Regular Walk-in'}
+                        {inv.originalIds.length > 1 && (
+                          <Badge variant="outline" className="text-[10px] h-5 bg-primary/10 text-primary border-primary/20">
+                            {inv.originalIds.length} Txs
+                          </Badge>
+                        )}
+                      </p>
+                      {inv.customerPhone && <p className="text-xs text-muted-foreground">{inv.customerPhone}</p>}
+                    </div>
+
+                    <div className="flex flex-row lg:flex-col justify-between lg:justify-start items-center lg:items-start text-xs lg:text-sm">
+                      <div className="flex items-center gap-2 mb-0 lg:mb-1">
+                        <Badge variant="secondary" className="text-[10px] uppercase font-bold">{inv.paymentMethod}</Badge>
+                        <span className="font-medium text-foreground text-xs">{format(inv.createdAt, 'dd MMM, HH:mm')}</span>
+                      </div>
+                      {inv.notes && <p className="text-xs text-muted-foreground max-w-[200px] truncate">{inv.notes}</p>}
+                    </div>
+
+                    <div className="hidden lg:block font-mono font-bold text-primary">
+                      {formatCurrency(inv.totalAmount)}
+                    </div>
+
+                    <div className="hidden lg:block">
+                      <Badge 
+                        variant="outline" 
+                        className={`text-[10px] uppercase border-0 ${
+                          inv.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-destructive/10 text-destructive'
+                        }`}
+                      >
+                        {inv.status}
+                      </Badge>
+                    </div>
+
+                    <div className="flex flex-wrap lg:justify-end gap-2 mt-3 lg:mt-0">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-2 border-primary/20 hover:bg-primary/10 text-primary flex-1 lg:flex-none"
+                        onClick={() => window.open(`/invoice/${inv.id}`, '_blank')}
+                      >
+                        <ExternalLink size={14} className="mr-1 lg:mr-0 xl:mr-1" /> <span className="lg:hidden xl:inline">View</span>
+                      </Button>
+                      
+                      {inv.customerPhone && (
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 px-2 border-primary/20 hover:bg-primary/10 text-primary"
-                          onClick={() => window.open(`/invoice/${inv.id}`, '_blank')}
+                          className="h-8 px-2 border-emerald-500/20 hover:bg-emerald-500/10 text-emerald-600 flex-1 lg:flex-none"
+                          onClick={() => handleSendWA(inv)}
                         >
-                          <ExternalLink size={14} className="mr-1" /> View
+                          <MessageCircle size={14} className="mr-1 lg:mr-0 xl:mr-1" /> <span className="lg:hidden xl:inline">WA</span>
                         </Button>
-                        
-                        {inv.customerPhone && (
+                      )}
+
+                      {(inv.status === 'UNPAID' || inv.status === 'PENDING') && (
+                        <>
+                          <Button
+                            size="sm"
+                            className="h-8 px-2 flex-1 lg:flex-none"
+                            onClick={() => handleMarkAsPaid(inv)}
+                            disabled={isProcessing === inv.id}
+                          >
+                            <Check size={14} className="mr-1 lg:mr-0 xl:mr-1" />
+                            <span className="lg:hidden xl:inline">{isProcessing === inv.id ? '...' : 'Approve'}</span>
+                          </Button>
+                          
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 px-2 border-emerald-500/20 hover:bg-emerald-500/10 text-emerald-600"
-                            onClick={() => handleSendWA(inv)}
+                            className="h-8 px-2 border-destructive/20 hover:bg-destructive/10 text-destructive flex-1 lg:flex-none"
+                            onClick={() => handleDelete(inv)}
+                            disabled={isProcessing === inv.id}
                           >
-                            <MessageCircle size={14} className="mr-1" /> WA
+                            <Trash2 size={14} />
                           </Button>
-                        )}
-
-                        {(inv.status === 'UNPAID' || inv.status === 'PENDING') && (
-                          <>
-                            <Button
-                              size="sm"
-                              className="h-8 px-2"
-                              onClick={() => handleMarkAsPaid(inv)}
-                              disabled={isProcessing === inv.id}
-                            >
-                              <Check size={14} className="mr-1" />
-                              {isProcessing === inv.id ? '...' : 'Approve'}
-                            </Button>
-                            
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 px-2 border-destructive/20 hover:bg-destructive/10 text-destructive"
-                              onClick={() => handleDelete(inv)}
-                              disabled={isProcessing === inv.id}
-                            >
-                              <Trash2 size={14} />
-                            </Button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                    
-                    {/* Expanded Details Row */}
-                    {expandedRows[inv.id] && (
-                      <tr className="bg-muted/10 border-b border-border/50">
-                        <td colSpan={6} className="px-6 py-4">
-                          <div className="pl-12">
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Purchased Items Details</p>
-                            <div className="space-y-3">
-                              {inv.items.map((item, idx) => (
-                                <div key={idx} className="flex justify-between items-center text-sm border-b border-border/30 pb-2 last:border-0 last:pb-0">
-                                  <div>
-                                    <p className="font-medium text-foreground">{item.name}</p>
-                                    <p className="text-xs text-muted-foreground flex gap-3">
-                                      <span>{format(item.createdAt, 'dd MMM yyyy, HH:mm')}</span>
-                                      <span>{item.quantity} x {formatCurrency(item.unitPrice)}</span>
-                                    </p>
-                                  </div>
-                                  <p className="font-mono font-medium">{formatCurrency(item.subtotal)}</p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
+                        </>
+                      )}
+                      
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 lg:hidden ml-auto" onClick={() => toggleRow(inv.id)}>
+                        {expandedRows[inv.id] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </Button>
+                    </div>
                   </div>
-                ))
-              )}
-            </tbody>
-          </table>
+
+                  {/* Expanded Details Row */}
+                  {expandedRows[inv.id] && (
+                    <div className="bg-muted/10 border-t border-border/50 p-4 lg:px-6 lg:pl-[88px]">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Purchased Items Details</p>
+                      <div className="space-y-3">
+                        {inv.items.map((item, idx) => (
+                          <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-sm border-b border-border/30 pb-2 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                            <div>
+                              <p className="font-medium text-foreground">{item.name}</p>
+                              <p className="text-xs text-muted-foreground flex gap-3">
+                                <span>{format(item.createdAt, 'dd MMM yyyy, HH:mm')}</span>
+                                <span>{item.quantity} x {formatCurrency(item.unitPrice)}</span>
+                              </p>
+                            </div>
+                            <p className="font-mono font-medium">{formatCurrency(item.subtotal)}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
+    </div>
   );
 }

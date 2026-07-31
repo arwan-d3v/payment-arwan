@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface InventoryTableProps {
   products: Product[];
@@ -32,6 +33,7 @@ interface InventoryTableProps {
 }
 
 export function InventoryTable({ products, tenantId, branchId }: InventoryTableProps) {
+  const { t } = useTranslation();
   const [globalFilter, setGlobalFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -50,22 +52,22 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
   const columns: ColumnDef<Product>[] = [
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: t('inventory.table.name'),
       cell: ({ row }) => <div className="font-medium text-foreground">{row.getValue('name')}</div>,
     },
     {
       accessorKey: 'sku',
-      header: 'SKU',
+      header: t('inventory.table.sku'),
       cell: ({ row }) => <div className="text-muted-foreground font-mono text-xs">{row.getValue('sku')}</div>,
     },
     {
       accessorKey: 'category',
-      header: 'Category',
+      header: t('inventory.table.category'),
       cell: ({ row }) => <div>{row.getValue('category') || '-'}</div>,
     },
     {
       accessorKey: 'price',
-      header: 'Price',
+      header: t('inventory.table.price'),
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue('price'));
         const formatted = new Intl.NumberFormat('id-ID', {
@@ -78,7 +80,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
     {
       accessorKey: 'stockCount',
-      header: 'Stock',
+      header: t('inventory.table.stock'),
       cell: ({ row }) => {
         const stock = parseInt(row.getValue('stockCount'), 10);
         return (
@@ -103,10 +105,10 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
                 setEditingProduct(product);
                 setIsModalOpen(true);
               }}>
-                <Edit className="mr-2 h-4 w-4" /> Edit
+                <Edit className="mr-2 h-4 w-4" /> {t('inventory.edit')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleDelete(product.id)} className="text-red-600">
-                <Trash className="mr-2 h-4 w-4" /> Delete
+                <Trash className="mr-2 h-4 w-4" /> {t('inventory.delete')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -134,7 +136,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5" />
           <Input
             type="text"
-            placeholder="Search products..."
+            placeholder={t('inventory.search')}
             value={globalFilter ?? ''}
             onChange={(e) => setGlobalFilter(e.target.value)}
             className="pl-10 h-10 w-full bg-background text-foreground border-border focus-visible:ring-primary rounded-lg shadow-sm"
@@ -147,11 +149,11 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
           }}
           className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto rounded-lg"
         >
-          <Plus className="mr-2 h-4 w-4" /> Tambah Barang Baru
+          <Plus className="mr-2 h-4 w-4" /> {t('inventory.add')}
         </Button>
       </div>
       
-      <div className="overflow-x-auto">
+      <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -196,10 +198,52 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
           </TableBody>
         </Table>
       </div>
+
+      {/* Mobile Card View */}
+      <div className="md:hidden flex flex-col divide-y divide-border/50">
+        {table.getRowModel().rows?.length ? (
+          table.getRowModel().rows.map((row) => {
+            const product = row.original;
+            return (
+              <div key={row.id} className="flex flex-col p-4 gap-2 bg-card hover:bg-accent/50 transition-colors">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <div className="font-semibold text-foreground">{product.name}</div>
+                    <div className="text-xs text-muted-foreground font-mono mt-1">{product.sku}</div>
+                  </div>
+                  <div className="text-right flex flex-col items-end">
+                    <div className="font-mono font-bold text-primary">
+                      {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(product.price)}
+                    </div>
+                    <Badge variant={product.stockCount < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${product.stockCount >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
+                      <span className="font-mono">{product.stockCount}</span> in stock
+                    </Badge>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center mt-2 pt-2 border-t border-border/50">
+                  <div className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                    {product.category || 'Uncategorized'}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" className="h-8 px-3 border-primary/20 hover:bg-primary/10 text-primary" onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}>
+                      <Edit className="h-3 w-3 mr-1" /> {t('inventory.edit')}
+                    </Button>
+                    <Button variant="outline" size="sm" className="h-8 px-3 border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
+                      <Trash className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-muted-foreground">{t('inventory.empty')}</div>
+        )}
+      </div>
       
       <div className="flex items-center justify-between p-4 border-t border-border bg-card">
         <div className="text-sm text-muted-foreground">
-          Showing {table.getRowModel().rows.length} of {products.length} products
+          {t('inventory.showing', { count: table.getRowModel().rows.length, total: products.length })}
         </div>
         <div className="space-x-2">
           <Button
@@ -208,16 +252,14 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            Previous
+            {t('common.prev')}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-          >
-            Next
-          </Button>
+          >{t('common.next')}</Button>
         </div>
       </div>
 

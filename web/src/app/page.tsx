@@ -1,9 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 import { ShoppingCart, Package, Shield, ArrowRight } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LandingBackground } from '@/components/LandingBackground';
+import { LangToggle } from '@/components/LangToggle';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function Home() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen w-full bg-background flex flex-col font-sans relative overflow-x-hidden">
       
@@ -21,7 +27,10 @@ export default function Home() {
             <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest mt-1">Enterprise Suite</span>
           </div>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <LangToggle />
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* Main Content */}
@@ -29,10 +38,10 @@ export default function Home() {
         
         <div className="w-full text-center mb-16 px-4 flex flex-col items-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground mb-4">
-            Central <span className="text-primary">Selling Module</span>
+            {t('landing.title.1')} <span className="text-primary">{t('landing.title.2')}</span>
           </h1>
           <p className="text-lg text-muted-foreground w-full sm:w-[600px] max-w-full mx-auto font-medium shrink-0">
-            The easiest way to streamline your selling and manage your business.
+            {t('landing.subtitle')}
           </p>
         </div>
 
@@ -47,12 +56,12 @@ export default function Home() {
               <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform duration-300">
                 <ShoppingCart className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Cashier & Stock</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">{t('landing.card1.title')}</h2>
               <p className="text-muted-foreground flex-1">
-                High-velocity point of sale interface for front-line operations and fast checkout.
+                {t('landing.card1.desc')}
               </p>
               <div className="mt-6 inline-flex items-center text-sm font-semibold text-primary">
-                Launch Module <span className="ml-2">→</span>
+                {t('landing.card1.action')} <span className="ml-2">→</span>
               </div>
             </div>
           </Link>
@@ -66,12 +75,12 @@ export default function Home() {
               <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 text-blue-500 group-hover:scale-110 transition-transform duration-300">
                 <Package className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Inventory Central</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">{t('landing.card2.title')}</h2>
               <p className="text-muted-foreground flex-1">
-                Manage stock levels, product catalogs, and warehouse operations.
+                {t('landing.card2.desc')}
               </p>
               <div className="mt-6 flex items-center gap-2">
-                <div className="px-2.5 py-0.5 rounded-full bg-muted text-[10px] font-mono uppercase tracking-wider text-muted-foreground">PIN Required</div>
+                <div className="px-2.5 py-0.5 rounded-full bg-muted text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{t('landing.pin.required')}</div>
               </div>
             </div>
           </Link>
@@ -85,12 +94,12 @@ export default function Home() {
               <div className="w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6 text-amber-500 group-hover:scale-110 transition-transform duration-300">
                 <Shield className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Owner Hub</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">{t('landing.card3.title')}</h2>
               <p className="text-muted-foreground flex-1">
-                Executive dashboard, financial ledgers, and comprehensive business analytics.
+                {t('landing.card3.desc')}
               </p>
               <div className="mt-6 flex items-center gap-2">
-                <div className="px-2.5 py-0.5 rounded-full bg-muted text-[10px] font-mono uppercase tracking-wider text-muted-foreground">PIN Required</div>
+                <div className="px-2.5 py-0.5 rounded-full bg-muted text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{t('landing.pin.required')}</div>
               </div>
             </div>
           </Link>

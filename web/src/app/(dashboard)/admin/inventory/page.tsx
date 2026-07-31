@@ -7,7 +7,10 @@ import { Product } from '@/types/firestore';
 import { InventoryTable } from './components/InventoryTable';
 import { Package, Box } from 'lucide-react';
 
+import { useTranslation } from '@/hooks/useTranslation';
+
 export default function InventoryDashboardPage() {
+  const { t } = useTranslation();
   // Hardcoded for MVP testing purposes as established
   const MOCK_TENANT_ID = 'tenant_001';
   const MOCK_BRANCH_ID = 'branch_001';
@@ -44,9 +47,9 @@ export default function InventoryDashboardPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
           <Box className="h-8 w-8 text-primary" />
-          Stok Barang Gudang Central
+          {t('inventory.title')}
         </h1>
-        <p className="text-muted-foreground text-sm">Manage and track your central inventory in real-time.</p>
+        <p className="text-muted-foreground text-sm">{t('inventory.desc')}</p>
       </header>
 
       {loading ? (

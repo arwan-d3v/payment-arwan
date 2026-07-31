@@ -9,12 +9,14 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Shield, Eye, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function OwnerDashboardPage() {
   const MOCK_TENANT_ID = 'tenant_001';
   
   const metrics = useDashboardData(MOCK_TENANT_ID);
   const [isPersonalMode, setIsPersonalMode] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <div className={`font-sans transition-colors duration-500 ease-in-out ${isPersonalMode ? 'bg-amber-50/20 dark:bg-background' : 'bg-background'}`}>
@@ -26,19 +28,17 @@ export default function OwnerDashboardPage() {
               {isPersonalMode ? (
                 <>
                   <Eye className="h-8 w-8 text-amber-700 dark:text-amber-500" />
-                  <span className="text-amber-900 dark:text-amber-500 tracking-tight">Executive View</span>
+                  <span className="text-amber-900 dark:text-amber-500 tracking-tight">{t('dashboard.title.owner')}</span>
                 </>
               ) : (
                 <>
                   <Shield className="h-8 w-8 text-primary" />
-                  <span className="text-foreground tracking-tight">Business Dashboard</span>
+                  <span className="text-foreground tracking-tight">{t('dashboard.title.business')}</span>
                 </>
               )}
             </h1>
             <p className="text-muted-foreground text-sm mt-2">
-              {isPersonalMode 
-                ? 'Confidential metrics and profit breakdown.' 
-                : 'Overview of business operations and sales.'}
+              {isPersonalMode ? t('dashboard.desc.owner') : t('dashboard.desc.business')}
             </p>
           </div>
 
