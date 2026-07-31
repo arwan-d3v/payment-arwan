@@ -55,7 +55,7 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
           customerPhone: tx.customerPhone || '',
           totalAmount: tx.totalAmount,
           createdAt: tx.createdAt,
-          paymentMethod: tx.paymentMethod,
+          paymentMethod: tx.paymentMethod || 'UNKNOWN',
           notes: tx.notes || '',
           status: tx.status,
           originalIds: [tx.id],
