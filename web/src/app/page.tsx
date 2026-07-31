@@ -13,8 +13,8 @@ export default function Home() {
       {/* Header */}
       <header className="w-full px-8 py-6 flex items-center justify-between relative z-10 border-b border-border/50 bg-background/50 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <span className="text-primary-foreground font-bold text-lg tracking-tighter">AR</span>
+          <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-primary/20 shrink-0">
+            <img src="/pictures/logo.jpg" alt="AR Logo" className="w-full h-full object-cover" />
           </div>
           <div className="flex flex-col">
             <span className="font-bold text-xl text-foreground tracking-tight leading-none">AR-CASHIER</span>
