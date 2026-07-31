@@ -15,7 +15,7 @@ export default async function LedgerPage() {
       .where('tenantId', '==', tenantId)
       .get();
 
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc: any) => {
       const data = doc.data();
       // Show if it's PENDING (Cash/QRIS), UNPAID (Invoice), or if it's an INVOICE (to see history)
       if (data.status === 'PENDING' || data.status === 'UNPAID' || data.paymentMethod === 'INVOICE') {
