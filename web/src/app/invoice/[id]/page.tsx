@@ -64,7 +64,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       // @ts-ignore - inject tx date for UI display
       _txDate: tx.createdAt
     }));
-    paymentMethods.add(tx.paymentMethod);
+    paymentMethods.add(tx.paymentMethod || 'UNKNOWN');
     if (tx.status === 'PENDING') hasPending = true;
     if (tx.status === 'UNPAID') hasUnpaid = true;
   });

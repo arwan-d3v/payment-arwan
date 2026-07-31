@@ -57,7 +57,8 @@ export async function deleteTransactionAction(transactionId: string) {
       productDocs.forEach((pDoc, index) => {
         if (pDoc.exists) {
           const item = items[index];
-          const currentStock = pDoc.data()?.stockCount || 0;
+          const data = pDoc.data() as any;
+          const currentStock = data?.stockCount || 0;
           transaction.update(pDoc.ref, {
             stockCount: currentStock + item.quantity,
             updatedAt: new Date()

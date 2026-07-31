@@ -63,7 +63,7 @@ export const useCartStore = create<CartState>((set, get) => ({
     }));
   },
   updateQuantity: (id, quantity) => {
-    let result = { success: true };
+    let result: { success: boolean; message?: string } = { success: true };
     set((state) => {
       const existingItemIndex = state.items.findIndex((item) => item.productId === id);
       if (existingItemIndex === -1) return state;
