@@ -56,7 +56,7 @@ export function RevenueChart({ data, isPersonalMode }: RevenueChartProps) {
                 dx={-10}
               />
               <Tooltip 
-                formatter={(value: number) => [formatTooltip(value), isPersonalMode ? 'Laba Kotor' : 'Revenue']}
+                formatter={(value: any) => [formatTooltip(typeof value === 'number' ? value : 0), isPersonalMode ? 'Laba Kotor' : 'Revenue']}
                 contentStyle={{ borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--card)', color: 'var(--foreground)', boxShadow: 'none' }}
               />
               <Line 
