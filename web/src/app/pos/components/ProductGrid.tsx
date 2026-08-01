@@ -48,7 +48,13 @@ export function ProductGrid({ tenantId, branchId }: ProductGridProps) {
     (product) =>
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.sku.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ).sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0));
+
+  // Determine the IDs of the top 5 best sellers (only if they have been sold at least once)
+  const bestSellers = filteredProducts
+    .filter(p => (p.soldCount || 0) > 0)
+    .slice(0, 5)
+    .map(p => p.id);
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -105,7 +111,7 @@ export function ProductGrid({ tenantId, branchId }: ProductGridProps) {
         ) : filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} isBestSeller={bestSellers.includes(product.id)} />
             ))}
           </div>
         ) : (

@@ -26,7 +26,9 @@ export interface Product {
   category?: string;
   price: number;
   cost: number;
-  stockCount: number; // Stored here for fast POS reads
+  stockCount: number; // Stored here for fast POS reads (Seller Stock)
+  warehouseStock?: number; // Stock in warehouse/backup
+  soldCount?: number; // Tracks number of units sold for best seller sorting
   createdAt: Date;
   updatedAt: Date;
 }

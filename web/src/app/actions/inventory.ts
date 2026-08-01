@@ -9,6 +9,8 @@ export async function addProductAction(productData: Omit<Product, 'id' | 'create
     const docRef = adminDb.collection('products').doc();
     
     await docRef.set({
+      warehouseStock: 0,
+      soldCount: 0,
       ...productData,
       createdAt: timestamp,
       updatedAt: timestamp
@@ -60,6 +62,8 @@ export async function addBatchProductsAction(products: Omit<Product, 'id' | 'cre
     products.forEach((productData) => {
       const docRef = adminDb.collection('products').doc();
       batch.set(docRef, {
+        warehouseStock: 0,
+        soldCount: 0,
         ...productData,
         createdAt: timestamp,
         updatedAt: timestamp

@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useInventoryModeStore } from '@/store/useInventoryModeStore';
 
 interface InventoryTableProps {
   products: Product[];
@@ -34,6 +35,7 @@ interface InventoryTableProps {
 
 export function InventoryTable({ products, tenantId, branchId }: InventoryTableProps) {
   const { t } = useTranslation();
+  const { mode } = useInventoryModeStore();
   const [globalFilter, setGlobalFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -80,14 +82,24 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
     {
       accessorKey: 'stockCount',
-      header: t('inventory.table.stock'),
+      header: mode === 'WAREHOUSE' ? 'Warehouse Stock' : t('inventory.table.stock'),
       cell: ({ row }) => {
-        const stock = parseInt(row.getValue('stockCount'), 10);
+        const stock = mode === 'WAREHOUSE' 
+          ? parseInt(row.original.warehouseStock?.toString() || '0', 10)
+          : parseInt(row.getValue('stockCount'), 10);
         return (
           <Badge variant={stock < 5 ? 'destructive' : 'secondary'} className={stock >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}>
             <span className="font-mono">{stock}</span>
           </Badge>
         );
+      },
+    },
+    {
+      accessorKey: 'soldCount',
+      header: 'Sold',
+      cell: ({ row }) => {
+        const sold = parseInt(row.original.soldCount?.toString() || '0', 10);
+        return <div className="font-mono text-muted-foreground">{sold}</div>;
       },
     },
     {
@@ -117,8 +129,10 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
   ];
 
+  const sortedProducts = [...products].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0));
+
   const table = useReactTable({
-    data: products,
+    data: sortedProducts,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -215,14 +229,27 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
                     <div className="font-mono font-bold text-primary">
                       {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(product.price)}
                     </div>
-                    <Badge variant={product.stockCount < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${product.stockCount >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
-                      <span className="font-mono">{product.stockCount}</span> in stock
-                    </Badge>
+                    {mode === 'WAREHOUSE' ? (
+                      <Badge variant={(product.warehouseStock || 0) < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${(product.warehouseStock || 0) >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
+                        <span className="font-mono">{product.warehouseStock || 0}</span> in warehouse
+                      </Badge>
+                    ) : (
+                      <Badge variant={product.stockCount < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${product.stockCount >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
+                        <span className="font-mono">{product.stockCount}</span> in stock
+                      </Badge>
+                    )}
                   </div>
                 </div>
                 <div className="flex justify-between items-center mt-2 pt-2 border-t border-border/50">
-                  <div className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
-                    {product.category || 'Uncategorized'}
+                  <div className="flex items-center gap-2">
+                    <div className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                      {product.category || 'Uncategorized'}
+                    </div>
+                    {(product.soldCount || 0) > 0 && (
+                      <div className="text-[10px] uppercase font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded-sm border border-amber-500/20">
+                        🔥 Sold: {product.soldCount}
+                      </div>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" className="h-8 px-3 border-primary/20 hover:bg-primary/10 text-primary" onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}>
@@ -273,6 +300,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
           product={editingProduct}
           tenantId={tenantId}
           branchId={branchId}
+          existingProducts={products}
         />
       )}
     </div>

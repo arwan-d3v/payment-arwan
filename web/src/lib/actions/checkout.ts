@@ -62,12 +62,14 @@ export async function processCheckout({ tenantId, branchId, cashierId, items, pa
       const newTransactionRef = adminDb.collection('transactions').doc();
       finalTransactionId = newTransactionRef.id;
 
-      // a. Deduct stock
+      // a. Deduct stock and increment sold count
       productsData.forEach((p: any, index: number) => {
         const item = items[index];
         const newStock = (p.data?.stockCount || 0) - item.quantity;
+        const newSoldCount = (p.data?.soldCount || 0) + item.quantity;
         transaction.update(p.ref, { 
           stockCount: newStock,
+          soldCount: newSoldCount,
           updatedAt: timestamp
         });
 

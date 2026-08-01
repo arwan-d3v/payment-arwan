@@ -6,7 +6,8 @@ import { db } from '@/lib/firebase';
 import { Product } from '@/types/firestore';
 import { InventoryTable } from './components/InventoryTable';
 import { Package, Box } from 'lucide-react';
-
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useInventoryModeStore } from '@/store/useInventoryModeStore';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function InventoryDashboardPage() {
@@ -17,6 +18,7 @@ export default function InventoryDashboardPage() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const { mode, setMode } = useInventoryModeStore();
 
   useEffect(() => {
     // Real-time listener for products
@@ -44,12 +46,21 @@ export default function InventoryDashboardPage() {
   return (
     <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full font-sans space-y-8">
       
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-          <Box className="h-8 w-8 text-primary" />
-          {t('inventory.title')}
-        </h1>
-        <p className="text-muted-foreground text-sm">{t('inventory.desc')}</p>
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
+            <Box className="h-8 w-8 text-primary" />
+            {t('inventory.title')}
+          </h1>
+          <p className="text-muted-foreground text-sm">{t('inventory.desc')}</p>
+        </div>
+
+        <Tabs value={mode} onValueChange={(v) => setMode(v as 'SELLER' | 'WAREHOUSE')} className="w-full md:w-[300px]">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="SELLER">Seller Stock</TabsTrigger>
+            <TabsTrigger value="WAREHOUSE">Warehouse Stock</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </header>
 
       {loading ? (

@@ -59,8 +59,10 @@ export async function deleteTransactionAction(transactionId: string) {
           const item = items[index];
           const data = pDoc.data() as any;
           const currentStock = data?.stockCount || 0;
+          const currentSoldCount = data?.soldCount || 0;
           transaction.update(pDoc.ref, {
             stockCount: currentStock + item.quantity,
+            soldCount: Math.max(0, currentSoldCount - item.quantity),
             updatedAt: new Date()
           });
 

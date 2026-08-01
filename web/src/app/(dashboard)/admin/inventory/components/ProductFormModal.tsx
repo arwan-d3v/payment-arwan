@@ -27,6 +27,7 @@ const productSchema = z.object({
   category: z.string().min(1, 'Category is required'),
   price: z.coerce.number().min(0, 'Price must be non-negative'),
   stockCount: z.coerce.number().min(0, 'Stock must be non-negative'),
+  warehouseStock: z.coerce.number().min(0, 'Warehouse stock must be non-negative'),
   cost: z.coerce.number().min(0, 'Cost must be non-negative'),
 });
 
@@ -38,28 +39,73 @@ interface ProductFormModalProps {
   product?: Product | null;
   tenantId: string;
   branchId: string;
+  existingProducts?: Product[];
 }
 
-export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId }: ProductFormModalProps) {
+function generateNextSku(products: Product[]): string {
+  if (!products || products.length === 0) return 'INV-0001';
+  
+  // Sort by createdAt descending to find the most recently added product
+  const sortedProducts = [...products].sort((a, b) => {
+    const dateA = (a.createdAt as any)?.toMillis ? (a.createdAt as any).toMillis() : new Date(a.createdAt).getTime();
+    const dateB = (b.createdAt as any)?.toMillis ? (b.createdAt as any).toMillis() : new Date(b.createdAt).getTime();
+    return (dateB || 0) - (dateA || 0);
+  });
+
+  for (const p of sortedProducts) {
+    if (!p.sku) continue;
+    // Match any prefix and trailing numbers
+    const match = p.sku.match(/^(.*?)(\d+)$/);
+    if (match) {
+      const prefix = match[1];
+      const numberStr = match[2];
+      const nextNumber = parseInt(numberStr, 10) + 1;
+      const paddedNextNumber = nextNumber.toString().padStart(numberStr.length, '0');
+      return `${prefix}${paddedNextNumber}`;
+    }
+  }
+  
+  return 'INV-0001';
+}
+
+export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId, existingProducts = [] }: ProductFormModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<"single" | "batch">("single");
   const [batchText, setBatchText] = useState('');
   
   const isEditing = !!product;
 
+  const suggestedSku = isEditing ? (product?.sku || '') : generateNextSku(existingProducts);
+
   const { register, handleSubmit, formState: { errors }, reset } = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: product?.name || '',
-      sku: product?.sku || '',
+      sku: suggestedSku,
       category: product?.category || '',
       price: product?.price || 0,
       stockCount: product?.stockCount || 0,
+      warehouseStock: product?.warehouseStock || 0,
       cost: product?.cost || 0,
     }
   });
 
   const onSubmitSingle = async (data: ProductFormValues) => {
+    // Uniqueness validation
+    if (existingProducts) {
+      const isDuplicateName = existingProducts.some(p => p.name.toLowerCase() === data.name.trim().toLowerCase() && p.id !== product?.id);
+      if (isDuplicateName) {
+        toast.error('A product with this name already exists.');
+        return;
+      }
+      
+      const isDuplicateSku = existingProducts.some(p => p.sku.toLowerCase() === data.sku.trim().toLowerCase() && p.id !== product?.id);
+      if (isDuplicateSku) {
+        toast.error('A product with this SKU already exists.');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     
     try {
@@ -106,27 +152,28 @@ export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId 
       const errors = [];
 
       for (let i = 0; i < lines.length; i++) {
-        // Assume CSV format: Name, SKU, Category, Price, Cost, Stock
+        // Assume CSV format: Name, SKU, Category, Price, Cost, Seller Stock, Warehouse Stock
         const parts = lines[i].split(',').map(s => s.trim());
         
-        if (parts.length !== 6) {
-          errors.push(`Row ${i + 1} does not have exactly 6 columns.`);
+        if (parts.length !== 6 && parts.length !== 7) {
+          errors.push(`Row ${i + 1} does not have exactly 6 or 7 columns.`);
           continue;
         }
 
-        const [name, sku, category, priceStr, costStr, stockStr] = parts;
+        const [name, sku, category, priceStr, costStr, stockStr, warehouseStockStr = '0'] = parts;
         
         const price = parseFloat(priceStr);
         const cost = parseFloat(costStr);
         const stockCount = parseInt(stockStr, 10);
+        const warehouseStock = parseInt(warehouseStockStr, 10);
 
-        if (isNaN(price) || isNaN(cost) || isNaN(stockCount)) {
+        if (isNaN(price) || isNaN(cost) || isNaN(stockCount) || isNaN(warehouseStock)) {
           errors.push(`Row ${i + 1} has invalid numbers for Price, Cost, or Stock.`);
           continue;
         }
 
         parsedProducts.push({
-          name, sku, category, price, cost, stockCount,
+          name, sku, category, price, cost, stockCount, warehouseStock,
           tenantId, branchId
         });
       }
@@ -201,9 +248,9 @@ export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId 
                 <div className="bg-accent/30 p-4 rounded-lg border border-border text-sm font-mono text-muted-foreground">
                   <p className="font-semibold mb-1 text-foreground">Instruction Template:</p>
                   <p>Copy & paste from Excel or type using commas.</p>
-                  <p className="mt-2 text-primary font-bold">Format: Name, SKU, Category, Price, Cost, Initial Stock</p>
+                  <p className="mt-2 text-primary font-bold">Format: Name, SKU, Category, Price, Cost, Seller Stock, [Warehouse Stock]</p>
                   <p className="mt-1 text-muted-foreground">Contoh:</p>
-                  <p>Kopi Susu, BEV-001, Minuman, 15000, 8000, 50</p>
+                  <p>Kopi Susu, BEV-001, Minuman, 15000, 8000, 50, 100</p>
                   <p>Roti Bakar, FOD-002, Makanan, 20000, 10000, 20</p>
                 </div>
                 <div className="grid gap-2">
@@ -268,10 +315,17 @@ function SingleFormFields({ register, errors }: { register: any, errors: any }) 
         </div>
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="stockCount">Initial Stock</Label>
-        <Input id="stockCount" type="number" {...register('stockCount')} placeholder="0" />
-        {errors.stockCount && <span className="text-red-500 text-sm">{errors.stockCount.message}</span>}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="stockCount">Seller Stock</Label>
+          <Input id="stockCount" type="number" {...register('stockCount')} placeholder="0" />
+          {errors.stockCount && <span className="text-red-500 text-sm">{errors.stockCount.message}</span>}
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="warehouseStock">Warehouse Stock</Label>
+          <Input id="warehouseStock" type="number" {...register('warehouseStock')} placeholder="0" />
+          {errors.warehouseStock && <span className="text-red-500 text-sm">{errors.warehouseStock.message}</span>}
+        </div>
       </div>
     </>
   );

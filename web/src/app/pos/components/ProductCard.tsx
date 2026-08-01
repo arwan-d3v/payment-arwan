@@ -7,9 +7,10 @@ import { toast } from 'sonner';
 
 interface ProductCardProps {
   product: Product;
+  isBestSeller?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, isBestSeller }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
 
   const handleAdd = () => {
@@ -34,7 +35,14 @@ export function ProductCard({ product }: ProductCardProps) {
     <Card className={`overflow-hidden flex flex-col justify-between ${isOutOfStock ? 'opacity-60 grayscale' : ''}`}>
       <CardContent className="p-4 flex flex-col h-full">
         <div className="flex justify-between items-start mb-2">
-          <div className="font-semibold text-lg leading-tight line-clamp-2">{product.name}</div>
+          <div className="flex flex-col gap-1">
+            {isBestSeller && (
+              <Badge variant="outline" className="w-fit bg-amber-500/10 text-amber-600 border-amber-500/20 shadow-none px-1.5 py-0 text-[10px] uppercase font-bold tracking-wider">
+                🔥 Best Seller
+              </Badge>
+            )}
+            <div className="font-semibold text-lg leading-tight line-clamp-2">{product.name}</div>
+          </div>
           <Badge variant={isOutOfStock ? 'destructive' : 'secondary'} className="ml-2 whitespace-nowrap">
             {isOutOfStock ? 'Out of Stock' : `${product.stockCount} in stock`}
           </Badge>
