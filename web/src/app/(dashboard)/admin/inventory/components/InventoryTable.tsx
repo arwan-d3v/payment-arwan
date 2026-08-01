@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { 
   useReactTable, 
   getCoreRowModel, 
@@ -129,7 +129,9 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
   ];
 
-  const sortedProducts = [...products].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0));
+  const sortedProducts = useMemo(() => {
+    return [...products].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0));
+  }, [products]);
 
   const table = useReactTable({
     data: sortedProducts,
