@@ -35,17 +35,17 @@ export function CheckoutModal({ isOpen, onClose, onConfirm, totalAmount, isProce
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-3xl overflow-hidden p-0 gap-0">
-        <DialogHeader className="p-6 pb-4 border-b border-border bg-card">
-          <DialogTitle className="text-2xl">Complete Checkout</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[95dvh] flex flex-col overflow-hidden p-0 gap-0">
+        <DialogHeader className="p-4 sm:p-6 pb-4 border-b border-border bg-card shrink-0">
+          <DialogTitle className="text-xl sm:text-2xl">Complete Checkout</DialogTitle>
+          <DialogDescription className="text-sm sm:text-base">
             Select a payment method and optionally record customer details for your Ledger.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col md:flex-row max-h-[80vh] overflow-y-auto">
+        <div className="flex-1 flex flex-col md:flex-row overflow-y-auto min-h-0">
           {/* Left Column: Payment Method */}
-          <div className="flex-1 p-6 bg-background border-b md:border-b-0 md:border-r border-border">
+          <div className="flex-1 p-4 sm:p-6 bg-background border-b md:border-b-0 md:border-r border-border">
             <h4 className="font-semibold text-foreground mb-4">Payment Method</h4>
             <div className="grid grid-cols-2 gap-4 mb-6">
               <button
@@ -91,7 +91,7 @@ export function CheckoutModal({ isOpen, onClose, onConfirm, totalAmount, isProce
           </div>
 
           {/* Right Column: CRM Details */}
-          <div className="flex-1 p-6 bg-muted/10">
+          <div className="flex-1 p-4 sm:p-6 bg-muted/10">
             <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
               <FileText className="w-4 h-4 text-primary" /> Optional: Customer Data
             </h4>
@@ -139,7 +139,7 @@ export function CheckoutModal({ isOpen, onClose, onConfirm, totalAmount, isProce
         </div>
 
         {/* Footer */}
-        <div className="p-6 bg-accent/30 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="p-4 sm:p-6 bg-accent/30 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 mt-auto">
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-muted-foreground">Total Amount</span>
             <span className="text-2xl font-bold text-primary">
