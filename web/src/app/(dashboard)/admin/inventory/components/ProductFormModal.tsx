@@ -216,7 +216,7 @@ export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId,
 
         {isEditing ? (
           <form onSubmit={handleSubmit(onSubmitSingle)} className="space-y-4 py-4">
-            <SingleFormFields register={register} errors={errors} />
+            <SingleFormFields register={register} errors={errors} existingProducts={existingProducts} />
             <DialogFooter className="pt-4">
               <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
               <Button type="submit" className="bg-teal-700 hover:bg-teal-800 text-white" disabled={isSubmitting}>
@@ -233,7 +233,7 @@ export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId,
             
             <TabsContent value="single">
               <form onSubmit={handleSubmit(onSubmitSingle)} className="space-y-4 py-4">
-                <SingleFormFields register={register} errors={errors} />
+                <SingleFormFields register={register} errors={errors} existingProducts={existingProducts} />
                 <DialogFooter className="pt-4">
                   <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
                   <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
@@ -278,7 +278,10 @@ export function ProductFormModal({ isOpen, onClose, product, tenantId, branchId,
   );
 }
 
-function SingleFormFields({ register, errors }: { register: any, errors: any }) {
+function SingleFormFields({ register, errors, existingProducts = [] }: { register: any, errors: any, existingProducts?: Product[] }) {
+  // Extract unique categories
+  const categories = Array.from(new Set(existingProducts.map(p => p.category).filter(Boolean)));
+
   return (
     <>
       <div className="grid gap-2">
@@ -296,7 +299,10 @@ function SingleFormFields({ register, errors }: { register: any, errors: any }) 
         
         <div className="grid gap-2">
           <Label htmlFor="category">Category</Label>
-          <Input id="category" {...register('category')} placeholder="Category" />
+          <Input id="category" list="category-list" {...register('category')} placeholder="Category" />
+          <datalist id="category-list">
+            {categories.map((c: any) => <option key={c} value={c} />)}
+          </datalist>
           {errors.category && <span className="text-red-500 text-sm">{errors.category.message}</span>}
         </div>
       </div>

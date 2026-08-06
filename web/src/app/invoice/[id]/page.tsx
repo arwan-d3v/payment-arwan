@@ -19,14 +19,33 @@ function formatCurrency(val: number) {
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ids = decodeURIComponent(id).split(',');
 
   const transactions: Transaction[] = [];
+  let invoiceData: any = null;
+
+  let tenantData: any = null;
 
   try {
-    for (const txId of ids) {
-      if (!txId.trim()) continue;
-      const docSnap = await adminDb.collection('transactions').doc(txId.trim()).get();
+    // Check if it's a grouped invoice
+    const invoiceSnap = await adminDb.collection('invoices').doc(id).get();
+    
+    if (invoiceSnap.exists) {
+      invoiceData = { id: invoiceSnap.id, ...invoiceSnap.data() };
+      for (const txId of invoiceData.transactionIds || []) {
+        const docSnap = await adminDb.collection('transactions').doc(txId).get();
+        if (docSnap.exists) {
+          const data = { id: docSnap.id, ...docSnap.data() } as Transaction;
+          if ((data.createdAt as any).toDate) {
+            data.createdAt = (data.createdAt as any).toDate();
+          } else if ((data.createdAt as any)._seconds) {
+            data.createdAt = new Date((data.createdAt as any)._seconds * 1000);
+          }
+          transactions.push(data);
+        }
+      }
+    } else {
+      // It might be a single transaction ID
+      const docSnap = await adminDb.collection('transactions').doc(id).get();
       if (docSnap.exists) {
         const data = { id: docSnap.id, ...docSnap.data() } as Transaction;
         if ((data.createdAt as any).toDate) {
@@ -35,6 +54,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           data.createdAt = new Date((data.createdAt as any)._seconds * 1000);
         }
         transactions.push(data);
+      }
+    }
+
+    if (transactions.length > 0) {
+      const tenantSnap = await adminDb.collection('tenants').doc(transactions[0].tenantId).get();
+      if (tenantSnap.exists) {
+        tenantData = tenantSnap.data();
       }
     }
   } catch (error) {
@@ -101,23 +127,35 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             </Badge>
           </div>
 
-          <div className="mx-auto bg-gradient-to-br from-blue-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]">
-            <Cpu size={32} />
-          </div>
+          {tenantData?.logoUrl ? (
+            <div className="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(79,70,229,0.4)] overflow-hidden bg-white">
+              <img src={tenantData.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+            </div>
+          ) : (
+            <div className="mx-auto bg-gradient-to-br from-blue-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]">
+              <Cpu size={32} />
+            </div>
+          )}
           <h1 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-300">
-            AR-STORE
+            {tenantData?.name || 'AR-STORE'}
           </h1>
           <p className="text-sm text-slate-400 mt-1 uppercase tracking-widest">Digital E-Receipt</p>
+          {tenantData?.address && (
+            <p className="text-xs text-slate-500 mt-2">{tenantData.address}</p>
+          )}
+          {tenantData?.phone && (
+            <p className="text-xs text-slate-500 mt-1">CS: {tenantData.phone}</p>
+          )}
         </div>
 
         {/* Customer Details */}
-        {primaryTx.customerName && (
+        {(invoiceData?.customerName || primaryTx.customerName) && (
           <div className="px-8 py-6 border-b border-slate-800 bg-[#1E293B]/30">
             <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-2 flex items-center gap-2">
               <ShieldCheck size={14} className="text-blue-400" /> Billed To
             </p>
-            <p className="font-semibold text-xl text-slate-100">{primaryTx.customerName}</p>
-            {primaryTx.customerPhone && <p className="text-sm text-slate-400 font-mono mt-1">{primaryTx.customerPhone}</p>}
+            <p className="font-semibold text-xl text-slate-100">{invoiceData?.customerName || primaryTx.customerName}</p>
+            {(invoiceData?.customerPhone || primaryTx.customerPhone) && <p className="text-sm text-slate-400 font-mono mt-1">{invoiceData?.customerPhone || primaryTx.customerPhone}</p>}
           </div>
         )}
 
@@ -201,10 +239,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </p>
           <div className="w-12 h-px bg-slate-800 mx-auto my-3" />
           <p className="text-xs font-semibold text-blue-400/80 uppercase tracking-widest">
-            AR-CASHIER property by Arwan
-          </p>
-          <p className="text-[10px] text-slate-600 uppercase tracking-wider">
-            Member by DANA BUSINESS UMKM SUPPORT
+            Powered by AR-CASHIER
           </p>
         </div>
       </div>

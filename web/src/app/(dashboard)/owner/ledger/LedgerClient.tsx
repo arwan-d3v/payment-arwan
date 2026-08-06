@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
-import { Check, MessageCircle, ExternalLink, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Check, MessageCircle, ExternalLink, Trash2, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { useState, useMemo } from 'react';
-import { approveTransactionAction, deleteTransactionAction } from '@/app/actions/posCheckout';
+import { approveTransactionAction, deleteTransactionAction, generateGroupedInvoiceAction } from '@/app/actions/posCheckout';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -20,7 +20,7 @@ interface GroupedInvoiceItem {
 }
 
 interface GroupedInvoice {
-  id: string; // comma-separated transaction IDs
+  id: string; // Used for React key, but we generate a real invoiceId for URL
   customerName: string;
   customerPhone: string;
   totalAmount: number;
@@ -81,7 +81,7 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
         } else {
           const group = groups[key];
           group.originalIds.push(tx.id);
-          group.id = group.originalIds.join(',');
+          group.id = tx.id; // Just use one of the IDs as a stable React key, don't comma-join
           group.totalAmount += tx.totalAmount;
           group.items.push(...txItems);
           if (tx.createdAt > group.createdAt) group.createdAt = tx.createdAt;
@@ -142,11 +142,30 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
     setIsProcessing(null);
   };
 
-  const handleSendWA = (group: GroupedInvoice) => {
+  const [isGeneratingInvoice, setIsGeneratingInvoice] = useState<string | null>(null);
+
+  const getOrGenerateInvoiceId = async (group: GroupedInvoice): Promise<string | null> => {
+    if (group.originalIds.length === 1) {
+      return group.originalIds[0];
+    }
+    setIsGeneratingInvoice(group.id);
+    const res = await generateGroupedInvoiceAction(group.originalIds, group.customerName, group.customerPhone, group.totalAmount);
+    setIsGeneratingInvoice(null);
+    if (res.success && res.invoiceId) {
+      return res.invoiceId;
+    }
+    toast.error(res.error || 'Failed to generate invoice link');
+    return null;
+  };
+
+  const handleSendWA = async (group: GroupedInvoice) => {
     if (!group.customerPhone) {
       toast.error('No phone number attached to this invoice');
       return;
     }
+
+    const invoiceId = await getOrGenerateInvoiceId(group);
+    if (!invoiceId) return;
 
     let phone = group.customerPhone.replace(/\D/g, '');
     if (phone.startsWith('0')) {
@@ -156,7 +175,7 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
     }
 
     const host = window.location.origin;
-    const invoiceUrl = `${host}/invoice/${group.id}`;
+    const invoiceUrl = `${host}/invoice/${invoiceId}`;
     const amount = formatCurrency(group.totalAmount);
     const customer = group.customerName || 'Bapak/Ibu';
 
@@ -272,9 +291,14 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
                         size="sm"
                         variant="outline"
                         className="h-8 px-2 border-primary/20 hover:bg-primary/10 text-primary flex-1 lg:flex-none"
-                        onClick={() => window.open(`/invoice/${inv.id}`, '_blank')}
+                        onClick={async () => {
+                          const invoiceId = await getOrGenerateInvoiceId(inv);
+                          if (invoiceId) window.open(`/invoice/${invoiceId}`, '_blank');
+                        }}
+                        disabled={isGeneratingInvoice === inv.id}
                       >
-                        <ExternalLink size={14} className="mr-1 lg:mr-0 xl:mr-1" /> <span className="lg:hidden xl:inline">View</span>
+                        {isGeneratingInvoice === inv.id ? <Loader2 size={14} className="mr-1 lg:mr-0 xl:mr-1 animate-spin" /> : <ExternalLink size={14} className="mr-1 lg:mr-0 xl:mr-1" />} 
+                        <span className="lg:hidden xl:inline">View</span>
                       </Button>
                       
                       {inv.customerPhone && (
@@ -283,6 +307,7 @@ export function LedgerClient({ initialData }: { initialData: Transaction[] }) {
                           variant="outline"
                           className="h-8 px-2 border-emerald-500/20 hover:bg-emerald-500/10 text-emerald-600 flex-1 lg:flex-none"
                           onClick={() => handleSendWA(inv)}
+                          disabled={isGeneratingInvoice === inv.id}
                         >
                           <MessageCircle size={14} className="mr-1 lg:mr-0 xl:mr-1" /> <span className="lg:hidden xl:inline">WA</span>
                         </Button>

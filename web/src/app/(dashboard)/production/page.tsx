@@ -4,17 +4,24 @@ import { useExpenses } from '@/hooks/useExpenses';
 import { ExpenseForm } from './components/ExpenseForm';
 import { ExpenseTable } from './components/ExpenseTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Factory, Banknote, Lightbulb, TrendingDown, Package } from 'lucide-react';
+import { Factory, Banknote, Lightbulb, TrendingDown, Package, Loader2 } from 'lucide-react';
+import { useAuth } from '@/lib/contexts/AuthContext';
 
 export default function ProductionPage() {
-  // Hardcoded for MVP testing purposes as discussed in Phase 3 plan
-  const MOCK_TENANT_ID = 'tenant_001';
-  
-  const { expenses, loading, error, summary } = useExpenses(MOCK_TENANT_ID);
+  const { tenantId } = useAuth();
+  const { expenses, loading, error, summary } = useExpenses(tenantId || '');
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
   };
+
+  if (!tenantId) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-8 max-w-[1400px] mx-auto space-y-8 font-sans">
@@ -85,7 +92,7 @@ export default function ProductionPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-1">
-          <ExpenseForm tenantId={MOCK_TENANT_ID} />
+          <ExpenseForm tenantId={tenantId} />
         </div>
         <div className="xl:col-span-2">
           <ExpenseTable expenses={expenses} loading={loading} />

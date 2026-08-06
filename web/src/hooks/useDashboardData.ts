@@ -11,6 +11,7 @@ export interface ChartData {
 
 export interface DashboardMetrics {
   totalRevenue: number;
+  totalProfit: number;
   totalItemsSold: number;
   totalTransactions: number;
   lowStockCount: number;
@@ -19,9 +20,10 @@ export interface DashboardMetrics {
   loading: boolean;
 }
 
-export function useDashboardData(tenantId: string) {
+export function useDashboardData(tenantId: string, dateRange: '7d' | '30d' | 'all' = '7d') {
   const [metrics, setMetrics] = useState<DashboardMetrics>({
     totalRevenue: 0,
+    totalProfit: 0,
     totalItemsSold: 0,
     totalTransactions: 0,
     lowStockCount: 0,
@@ -35,17 +37,36 @@ export function useDashboardData(tenantId: string) {
       try {
         setMetrics(prev => ({ ...prev, loading: true }));
         
-        // 1. Fetch transactions for the last 7 days
-        const sevenDaysAgo = startOfDay(subDays(new Date(), 6)); // Include today + 6 previous days
-        const transactionsRef = collection(db, 'transactions');
+        // 1. Fetch transactions based on dateRange
+        let startDate: Date | null = null;
+        let daysToGenerate = 7;
         
-        // Note: In a real app, ensure Firestore indexes are created for these compound queries.
-        // For this MVP, if orderBy fails without index, we might sort client-side.
-        const qTransactions = query(
-          transactionsRef,
-          where('tenantId', '==', tenantId),
-          where('createdAt', '>=', Timestamp.fromDate(sevenDaysAgo))
-        );
+        if (dateRange === '7d') {
+          startDate = startOfDay(subDays(new Date(), 6));
+          daysToGenerate = 7;
+        } else if (dateRange === '30d') {
+          startDate = startOfDay(subDays(new Date(), 29));
+          daysToGenerate = 30;
+        } else if (dateRange === 'all') {
+          // No start date filter
+          daysToGenerate = 30; // Just show last 30 days for the chart, even if 'all' is selected for totals
+        }
+        
+        const transactionsRef = collection(db, 'transactions');
+        let qTransactions;
+        
+        if (startDate) {
+          qTransactions = query(
+            transactionsRef,
+            where('tenantId', '==', tenantId),
+            where('createdAt', '>=', Timestamp.fromDate(startDate))
+          );
+        } else {
+          qTransactions = query(
+            transactionsRef,
+            where('tenantId', '==', tenantId)
+          );
+        }
 
         const snapshot = await getDocs(qTransactions);
         const transactions: Transaction[] = [];
@@ -64,14 +85,15 @@ export function useDashboardData(tenantId: string) {
 
         // 2. Aggregate Data
         let totalRevenue = 0;
+        let totalProfit = 0;
         let totalItemsSold = 0;
         const totalTransactions = transactions.length;
         
         // Group revenue by date for the chart
         const dailyRevenue: Record<string, number> = {};
         
-        // Initialize the last 7 days with 0
-        for (let i = 6; i >= 0; i--) {
+        // Initialize the daily revenue for the chart
+        for (let i = daysToGenerate - 1; i >= 0; i--) {
           const d = subDays(new Date(), i);
           dailyRevenue[format(d, 'MMM dd')] = 0;
         }
@@ -82,6 +104,14 @@ export function useDashboardData(tenantId: string) {
             
             t.items.forEach(item => {
               totalItemsSold += item.quantity;
+              
+              // If unitCost is available, calculate exact profit
+              if (item.unitCost !== undefined) {
+                totalProfit += (item.unitPrice - item.unitCost) * item.quantity;
+              } else {
+                // Fallback estimate if old data doesn't have cost (assume 30% margin)
+                totalProfit += (item.unitPrice * 0.3) * item.quantity;
+              }
             });
 
             const dateStr = format(t.createdAt, 'MMM dd');
@@ -113,6 +143,7 @@ export function useDashboardData(tenantId: string) {
 
         setMetrics({
           totalRevenue,
+          totalProfit,
           totalItemsSold,
           totalTransactions,
           lowStockCount,
@@ -130,7 +161,7 @@ export function useDashboardData(tenantId: string) {
     if (tenantId) {
       fetchDashboardData();
     }
-  }, [tenantId]);
+  }, [tenantId, dateRange]);
 
   return metrics;
 }

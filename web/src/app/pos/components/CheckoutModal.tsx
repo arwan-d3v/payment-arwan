@@ -24,6 +24,11 @@ interface CheckoutModalProps {
 export function CheckoutModal({ isOpen, onClose, onConfirm, totalAmount, isProcessing }: CheckoutModalProps) {
   const [selectedMethod, setSelectedMethod] = useState<'CASH' | 'QRIS'>('CASH');
   
+  // Cash Calculator state
+  const [cashReceived, setCashReceived] = useState<string>('');
+  const cashReceivedAmount = parseInt(cashReceived.replace(/\D/g, '')) || 0;
+  const changeAmount = Math.max(0, cashReceivedAmount - totalAmount);
+  
   // Optional CRM state
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -72,6 +77,29 @@ export function CheckoutModal({ isOpen, onClose, onConfirm, totalAmount, isProce
                 <span className="font-semibold">QRIS</span>
               </button>
             </div>
+
+            {selectedMethod === 'CASH' && (
+              <div className="flex flex-col p-4 bg-muted/50 rounded-xl space-y-4 mb-4 border border-border">
+                <div className="space-y-2">
+                  <Label htmlFor="cashReceived" className="text-foreground font-medium">Uang Diterima (Cash Received)</Label>
+                  <Input 
+                    id="cashReceived"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Rp 0"
+                    value={cashReceived ? `Rp ${parseInt(cashReceived.replace(/\D/g, '')).toLocaleString('id-ID')}` : ''}
+                    onChange={(e) => setCashReceived(e.target.value)}
+                    className="font-mono text-lg font-bold bg-background text-primary h-12"
+                  />
+                </div>
+                <div className="flex justify-between items-center bg-card p-3 rounded-lg border border-border">
+                  <span className="text-sm font-medium text-muted-foreground">Kembalian (Change)</span>
+                  <span className={`font-mono font-bold text-lg ${changeAmount > 0 ? 'text-emerald-500' : 'text-muted-foreground'}`}>
+                    Rp {changeAmount.toLocaleString('id-ID')}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {selectedMethod === 'QRIS' && (
               <div className="flex flex-col items-center justify-center p-4 bg-muted rounded-xl">

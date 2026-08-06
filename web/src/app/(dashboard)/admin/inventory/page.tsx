@@ -5,27 +5,27 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Product } from '@/types/firestore';
 import { InventoryTable } from './components/InventoryTable';
-import { Package, Box } from 'lucide-react';
+import { Package, Box, Loader2 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useInventoryModeStore } from '@/store/useInventoryModeStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAuth } from '@/lib/contexts/AuthContext';
 
 export default function InventoryDashboardPage() {
   const { t } = useTranslation();
-  // Hardcoded for MVP testing purposes as established
-  const MOCK_TENANT_ID = 'tenant_001';
-  const MOCK_BRANCH_ID = 'branch_001';
+  const { tenantId, branchId } = useAuth();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const { mode, setMode } = useInventoryModeStore();
 
   useEffect(() => {
+    if (!tenantId) return;
+
     // Real-time listener for products
     const q = query(
       collection(db, 'products'),
-      where('tenantId', '==', MOCK_TENANT_ID),
-      where('branchId', '==', MOCK_BRANCH_ID)
+      where('tenantId', '==', tenantId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -41,7 +41,15 @@ export default function InventoryDashboardPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [tenantId]);
+
+  if (!tenantId) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 md:p-10 max-w-[1400px] mx-auto w-full font-sans space-y-8">
@@ -70,8 +78,8 @@ export default function InventoryDashboardPage() {
       ) : (
         <InventoryTable 
           products={products} 
-          tenantId={MOCK_TENANT_ID} 
-          branchId={MOCK_BRANCH_ID} 
+          tenantId={tenantId} 
+          branchId={branchId || 'branch_001'} 
         />
       )}
       

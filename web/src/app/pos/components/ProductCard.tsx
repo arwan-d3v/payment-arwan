@@ -18,6 +18,7 @@ export function ProductCard({ product, isBestSeller }: ProductCardProps) {
       productId: product.id,
       name: product.name,
       price: product.price,
+      cost: product.cost || 0,
       quantity: 1,
       stockCount: product.stockCount,
     });
@@ -32,8 +33,15 @@ export function ProductCard({ product, isBestSeller }: ProductCardProps) {
   const isOutOfStock = product.stockCount <= 0;
 
   return (
-    <Card className={`overflow-hidden flex flex-col justify-between ${isOutOfStock ? 'opacity-60 grayscale' : ''}`}>
-      <CardContent className="p-4 flex flex-col h-full">
+    <Card className={`overflow-hidden flex flex-col justify-between relative ${isOutOfStock ? 'opacity-70 grayscale' : ''}`}>
+      {isOutOfStock && (
+        <div className="absolute inset-0 bg-background/50 z-10 flex items-center justify-center backdrop-blur-[1px]">
+          <div className="bg-destructive text-destructive-foreground font-bold px-4 py-2 rounded-lg text-lg transform -rotate-12 shadow-lg border-2 border-destructive-foreground/20">
+            OUT OF STOCK
+          </div>
+        </div>
+      )}
+      <CardContent className="p-4 flex flex-col h-full relative z-0">
         <div className="flex justify-between items-start mb-2">
           <div className="flex flex-col gap-1">
             {isBestSeller && (
@@ -56,7 +64,7 @@ export function ProductCard({ product, isBestSeller }: ProductCardProps) {
           <Button 
             onClick={handleAdd} 
             disabled={isOutOfStock}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground relative z-10"
           >
             Add
           </Button>

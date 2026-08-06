@@ -10,13 +10,23 @@ import { Label } from '@/components/ui/label';
 import { Shield, Eye, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAuth } from '@/lib/contexts/AuthContext';
+import { Loader2 } from 'lucide-react';
 
 export default function OwnerDashboardPage() {
-  const MOCK_TENANT_ID = 'tenant_001';
-  
-  const metrics = useDashboardData(MOCK_TENANT_ID);
+  const { tenantId } = useAuth();
+  const [dateRange, setDateRange] = useState<'7d' | '30d' | 'all'>('7d');
+  const metrics = useDashboardData(tenantId || '', dateRange);
   const [isPersonalMode, setIsPersonalMode] = useState(false);
   const { t } = useTranslation();
+
+  if (!tenantId) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className={`font-sans transition-colors duration-500 ease-in-out ${isPersonalMode ? 'bg-amber-50/20 dark:bg-background' : 'bg-background'}`}>
@@ -42,27 +52,50 @@ export default function OwnerDashboardPage() {
             </p>
           </div>
 
-          <div className={`flex items-center gap-3 p-3 rounded-lg border ${isPersonalMode ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/50' : 'bg-muted border-border'}`}>
-            <Label htmlFor="personal-mode" className={`font-semibold cursor-pointer ${isPersonalMode ? 'text-amber-800 dark:text-amber-500' : 'text-muted-foreground'}`}>
-              Personal Mode
-            </Label>
-            <Switch 
-              id="personal-mode" 
-              checked={isPersonalMode} 
-              onCheckedChange={(checked) => {
-                setIsPersonalMode(checked);
-                if (checked) {
-                  toast.success('Authentication Verified', {
-                    description: 'Granted access to Executive View. Confidential metrics unlocked.',
-                  });
-                } else {
-                  toast.info('Session Switched', {
-                    description: 'Returned to standard Business Dashboard.',
-                  });
-                }
-              }} 
-              className={isPersonalMode ? 'data-[state=checked]:bg-amber-600 dark:data-[state=checked]:bg-amber-500' : 'data-[state=checked]:bg-primary'}
-            />
+          <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4">
+            <div className="flex bg-muted p-1 rounded-lg border border-border">
+              <button 
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${dateRange === '7d' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                onClick={() => setDateRange('7d')}
+              >
+                7 Days
+              </button>
+              <button 
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${dateRange === '30d' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                onClick={() => setDateRange('30d')}
+              >
+                30 Days
+              </button>
+              <button 
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${dateRange === 'all' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                onClick={() => setDateRange('all')}
+              >
+                All Time
+              </button>
+            </div>
+
+            <div className={`flex items-center gap-3 p-3 rounded-lg border ${isPersonalMode ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/50' : 'bg-muted border-border'}`}>
+              <Label htmlFor="personal-mode" className={`font-semibold cursor-pointer ${isPersonalMode ? 'text-amber-800 dark:text-amber-500' : 'text-muted-foreground'}`}>
+                Personal Mode
+              </Label>
+              <Switch 
+                id="personal-mode" 
+                checked={isPersonalMode} 
+                onCheckedChange={(checked) => {
+                  setIsPersonalMode(checked);
+                  if (checked) {
+                    toast.success('Authentication Verified', {
+                      description: 'Granted access to Executive View. Confidential metrics unlocked.',
+                    });
+                  } else {
+                    toast.info('Session Switched', {
+                      description: 'Returned to standard Business Dashboard.',
+                    });
+                  }
+                }} 
+                className={isPersonalMode ? 'data-[state=checked]:bg-amber-600 dark:data-[state=checked]:bg-amber-500' : 'data-[state=checked]:bg-primary'}
+              />
+            </div>
           </div>
         </header>
 

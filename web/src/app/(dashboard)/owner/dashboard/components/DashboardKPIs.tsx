@@ -10,10 +10,10 @@ interface DashboardKPIsProps {
 }
 
 export function DashboardKPIs({ metrics, isPersonalMode }: DashboardKPIsProps) {
-  const { totalRevenue, totalItemsSold, totalTransactions, lowStockCount } = metrics;
+  const { totalRevenue, totalProfit, totalItemsSold, totalTransactions, lowStockCount } = metrics;
 
-  // Personal Mode logic (Dummy metrics as requested for MVP)
-  const grossProfit = totalRevenue * 0.30;
+  // Personal Mode logic
+  const grossProfit = totalProfit;
   const retainedEarnings = grossProfit * 0.60;
   const ownersDividend = grossProfit * 0.40;
 
@@ -30,7 +30,7 @@ export function DashboardKPIs({ metrics, isPersonalMode }: DashboardKPIsProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-amber-800 dark:text-amber-400">{formatCurrency(grossProfit)}</div>
-            <p className="text-xs text-slate-500 dark:text-amber-500/70 mt-1">30% of Revenue</p>
+            <p className="text-xs text-slate-500 dark:text-amber-500/70 mt-1">Based on actual item costs</p>
           </CardContent>
         </Card>
         
@@ -80,7 +80,7 @@ export function DashboardKPIs({ metrics, isPersonalMode }: DashboardKPIsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-foreground">{formatCurrency(totalRevenue)}</div>
-          <p className="text-xs text-slate-500 mt-1">Last 7 days</p>
+          <p className="text-xs text-slate-500 mt-1">Based on selected date range</p>
         </CardContent>
       </Card>
       

@@ -57,6 +57,16 @@ export const dictionary = {
     'pos.cart.total': 'Total Belanja',
     'pos.cart.checkout': 'Bayar Sekarang',
     'pos.cart.clear': 'Kosongkan',
+    'pos.checkout.title': 'Selesaikan Pembayaran',
+    'pos.checkout.method': 'Metode Pembayaran',
+    'pos.checkout.cash': 'Tunai',
+    'pos.checkout.qris': 'QRIS',
+    'pos.checkout.customer_data': 'Data Pelanggan (Opsional)',
+    'pos.checkout.customer_name': 'Nama Pelanggan',
+    'pos.checkout.customer_phone': 'Nomor WhatsApp',
+    'pos.checkout.notes': 'Catatan / Jatuh Tempo',
+    'pos.checkout.confirm': 'Konfirmasi & Simpan',
+    'pos.checkout.processing': 'Memproses...',
     
     // General
     'common.next': 'Lanjut',
@@ -122,6 +132,16 @@ export const dictionary = {
     'pos.cart.total': 'Subtotal',
     'pos.cart.checkout': 'Proceed to Checkout',
     'pos.cart.clear': 'Clear',
+    'pos.checkout.title': 'Complete Checkout',
+    'pos.checkout.method': 'Payment Method',
+    'pos.checkout.cash': 'Cash',
+    'pos.checkout.qris': 'QRIS',
+    'pos.checkout.customer_data': 'Optional: Customer Data',
+    'pos.checkout.customer_name': 'Customer Name',
+    'pos.checkout.customer_phone': 'WhatsApp Number',
+    'pos.checkout.notes': 'Notes / Due Date',
+    'pos.checkout.confirm': 'Confirm & Submit',
+    'pos.checkout.processing': 'Processing...',
 
     // General
     'common.next': 'Next',

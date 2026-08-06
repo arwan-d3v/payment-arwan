@@ -35,6 +35,7 @@ export function CartSidebar({ tenantId, branchId, cashierId }: CartSidebarProps)
       name: item.name,
       quantity: item.quantity,
       unitPrice: item.price,
+      unitCost: item.cost,
       subtotal: item.subtotal
     }));
 

@@ -1,9 +1,11 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface CartItem {
   productId: string;
   name: string;
   price: number;
+  cost: number;
   quantity: number;
   subtotal: number;
   stockCount: number; // Keep track of available stock to prevent over-adding
@@ -18,7 +20,9 @@ interface CartState {
   getCartTotal: () => number;
 }
 
-export const useCartStore = create<CartState>((set, get) => ({
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
   items: [],
   addItem: (newItem) => {
     let result = { success: true, message: 'Added to cart' };
@@ -89,4 +93,8 @@ export const useCartStore = create<CartState>((set, get) => ({
   getCartTotal: () => {
     return get().items.reduce((total, item) => total + item.subtotal, 0);
   },
-}));
+}),
+{
+  name: 'ar-cashier-cart', // unique name for localStorage key
+}
+));

@@ -90,3 +90,20 @@ export async function deleteTransactionAction(transactionId: string) {
     return { success: false, error: error.message || 'Failed to delete transaction' };
   }
 }
+
+export async function generateGroupedInvoiceAction(transactionIds: string[], customerName: string, customerPhone: string, totalAmount: number) {
+  try {
+    const invoiceRef = adminDb.collection('invoices').doc();
+    await invoiceRef.set({
+      id: invoiceRef.id,
+      transactionIds,
+      customerName,
+      customerPhone,
+      totalAmount,
+      createdAt: new Date(),
+    });
+    return { success: true, invoiceId: invoiceRef.id };
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Failed to generate invoice' };
+  }
+}

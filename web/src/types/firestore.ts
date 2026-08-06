@@ -1,8 +1,21 @@
+// /users/{userId}
+export interface UserDocument {
+  id: string; // Firebase Auth UID
+  email: string;
+  role: 'OWNER' | 'ADMIN' | 'CASHIER';
+  tenantId: string;
+  branchId?: string; // Optional for OWNER, required for CASHIER
+  createdAt: Date;
+}
+
 // /tenants/{tenantId}
 export interface Tenant {
   id: string; // Document ID
   name: string;
   ownerId: string;
+  logoUrl?: string;
+  address?: string;
+  phone?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -51,6 +64,7 @@ export interface TransactionItem {
   name: string;
   quantity: number;
   unitPrice: number;
+  unitCost?: number; // Added to calculate true profit
   subtotal: number;
 }
 

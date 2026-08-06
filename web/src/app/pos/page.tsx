@@ -4,24 +4,30 @@ import { useState } from 'react';
 import { ProductGrid } from './components/ProductGrid';
 import { CartSidebar } from './components/CartSidebar';
 import { useCartStore } from '@/store/useCartStore';
-import { ShoppingCart, X } from 'lucide-react';
+import { ShoppingCart, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/lib/contexts/AuthContext';
 
 export default function POSPage() {
-  // Hardcoded for MVP testing purposes as discussed in Phase 3 plan
-  const MOCK_TENANT_ID = 'tenant_001';
-  const MOCK_BRANCH_ID = 'branch_001';
-  const MOCK_CASHIER_ID = 'user_cashier_001';
+  const { tenantId, branchId, user } = useAuth();
 
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const { items, getCartTotal } = useCartStore();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  if (!tenantId) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col lg:flex-row h-[100dvh] bg-background overflow-hidden font-sans relative">
       {/* Left Panel: ProductGrid (always visible on desktop, visible on mobile if cart is closed) */}
       <main className={`flex-1 overflow-hidden h-full ${isMobileCartOpen ? 'hidden lg:block' : 'block'}`}>
-        <ProductGrid tenantId={MOCK_TENANT_ID} branchId={MOCK_BRANCH_ID} />
+        <ProductGrid tenantId={tenantId} branchId={branchId || 'branch_001'} />
       </main>
 
       {/* Right Panel: Cart Sidebar */}
@@ -40,9 +46,9 @@ export default function POSPage() {
         )}
         <div className="flex-1 overflow-hidden">
           <CartSidebar 
-            tenantId={MOCK_TENANT_ID} 
-            branchId={MOCK_BRANCH_ID} 
-            cashierId={MOCK_CASHIER_ID} 
+            tenantId={tenantId} 
+            branchId={branchId || 'branch_001'} 
+            cashierId={user?.uid || 'user_cashier_001'} 
           />
         </div>
       </aside>

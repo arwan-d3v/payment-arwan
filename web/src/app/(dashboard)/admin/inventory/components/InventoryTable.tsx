@@ -23,6 +23,14 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useInventoryModeStore } from '@/store/useInventoryModeStore';
@@ -39,15 +47,26 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
   const [globalFilter, setGlobalFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  
+  const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this product?')) {
-      const result = await deleteProductAction(id);
+  const confirmDelete = async () => {
+    if (!deleteProductId) return;
+    setIsDeleting(true);
+    
+    try {
+      const result = await deleteProductAction(deleteProductId);
       if (result.success) {
         toast.success('Product deleted successfully');
       } else {
         toast.error(result.error || 'Failed to delete product');
       }
+    } catch (err: any) {
+      toast.error('An error occurred during deletion');
+    } finally {
+      setIsDeleting(false);
+      setDeleteProductId(null);
     }
   };
 
@@ -119,7 +138,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
               }}>
                 <Edit className="mr-2 h-4 w-4" /> {t('inventory.edit')}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDelete(product.id)} className="text-red-600">
+              <DropdownMenuItem onClick={() => setDeleteProductId(product.id)} className="text-red-600">
                 <Trash className="mr-2 h-4 w-4" /> {t('inventory.delete')}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -257,7 +276,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
                     <Button variant="outline" size="sm" className="h-8 px-3 border-primary/20 hover:bg-primary/10 text-primary" onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}>
                       <Edit className="h-3 w-3 mr-1" /> {t('inventory.edit')}
                     </Button>
-                    <Button variant="outline" size="sm" className="h-8 px-3 border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
+                    <Button variant="outline" size="sm" className="h-8 px-3 border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => setDeleteProductId(product.id)}>
                       <Trash className="h-3 w-3" />
                     </Button>
                   </div>
@@ -305,6 +324,27 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
           existingProducts={products}
         />
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteProductId} onOpenChange={(open) => !open && setDeleteProductId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this product? This action cannot be undone.
+              Any sales data associated with this product might lose its reference.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setDeleteProductId(null)} disabled={isDeleting}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={isDeleting}>
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
