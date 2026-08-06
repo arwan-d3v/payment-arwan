@@ -40,6 +40,23 @@ export const dictionary = {
     'inventory.delete': 'Hapus',
     'inventory.showing': 'Menampilkan {count} dari {total} barang',
 
+    // Product Form
+    'inventory.form.title.add': 'Tambah Barang Baru',
+    'inventory.form.title.edit': 'Ubah Data Barang',
+    'inventory.form.desc.add': 'Tambahkan barang baru atau gunakan Input Batch untuk menambahkan banyak barang sekaligus.',
+    'inventory.form.desc.edit': 'Ubah detail barang di bawah ini.',
+    'inventory.form.tab.single': 'Satu Barang',
+    'inventory.form.tab.batch': 'Input Batch',
+    'inventory.form.name': 'Nama Barang',
+    'inventory.form.sku': 'Kode Barang (SKU)',
+    'inventory.form.category': 'Kategori',
+    'inventory.form.price': 'Harga Jual (Rp)',
+    'inventory.form.cost': 'Harga Modal (Rp)',
+    'inventory.form.stock.seller': 'Stok Toko',
+    'inventory.form.stock.warehouse': 'Stok Gudang',
+    'inventory.form.save': 'Simpan Barang',
+    'inventory.form.saving': 'Menyimpan...',
+
     // Ledger
     'ledger.title': 'Buku Besar (Laporan Hutang & Pembayaran)',
     'ledger.desc': 'Atur tagihan pelanggan dan cek status pembayaran.',
@@ -114,6 +131,23 @@ export const dictionary = {
     'inventory.edit': 'Edit',
     'inventory.delete': 'Delete',
     'inventory.showing': 'Showing {count} of {total} products',
+
+    // Product Form
+    'inventory.form.title.add': 'Add New Product',
+    'inventory.form.title.edit': 'Edit Product',
+    'inventory.form.desc.add': 'Add a new product or use Batch Input to add multiple items at once.',
+    'inventory.form.desc.edit': 'Update the product details below.',
+    'inventory.form.tab.single': 'Single Item',
+    'inventory.form.tab.batch': 'Batch Input',
+    'inventory.form.name': 'Product Name',
+    'inventory.form.sku': 'SKU',
+    'inventory.form.category': 'Category',
+    'inventory.form.price': 'Selling Price (Rp)',
+    'inventory.form.cost': 'Cost (Rp)',
+    'inventory.form.stock.seller': 'Seller Stock',
+    'inventory.form.stock.warehouse': 'Warehouse Stock',
+    'inventory.form.save': 'Save Product',
+    'inventory.form.saving': 'Saving...',
 
     // Ledger
     'ledger.title': 'Verification & Receivables Ledger',

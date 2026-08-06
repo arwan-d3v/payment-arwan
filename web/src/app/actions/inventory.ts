@@ -78,3 +78,47 @@ export async function addBatchProductsAction(products: Omit<Product, 'id' | 'cre
   }
 }
 
+export async function transferStockAction(productId: string, amount: number, direction: 'WAREHOUSE_TO_SELLER' | 'SELLER_TO_WAREHOUSE') {
+  try {
+    const docRef = adminDb.collection('products').doc(productId);
+    
+    await adminDb.runTransaction(async (transaction) => {
+      const doc = await transaction.get(docRef);
+      if (!doc.exists) {
+        throw new Error('Product not found');
+      }
+      
+      const data = doc.data() as Product;
+      const currentWarehouse = data.warehouseStock || 0;
+      const currentSeller = data.stockCount || 0;
+      
+      let newWarehouse = currentWarehouse;
+      let newSeller = currentSeller;
+      
+      if (direction === 'WAREHOUSE_TO_SELLER') {
+        if (currentWarehouse < amount) {
+          throw new Error(`Insufficient warehouse stock. Only ${currentWarehouse} available.`);
+        }
+        newWarehouse -= amount;
+        newSeller += amount;
+      } else {
+        if (currentSeller < amount) {
+          throw new Error(`Insufficient seller stock. Only ${currentSeller} available.`);
+        }
+        newSeller -= amount;
+        newWarehouse += amount;
+      }
+      
+      transaction.update(docRef, {
+        warehouseStock: newWarehouse,
+        stockCount: newSeller,
+        updatedAt: new Date()
+      });
+    });
+    
+    return { success: true };
+  } catch (error: any) {
+    console.error('Error transferring stock:', error);
+    return { success: false, error: error.message };
+  }
+}

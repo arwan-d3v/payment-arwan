@@ -6,20 +6,21 @@ import { db } from '@/lib/firebase';
 import { Product } from '@/types/firestore';
 import { ProductCard } from './ProductCard';
 import { Input } from '@/components/ui/input';
-import { Search, Package, Shield } from 'lucide-react';
+import { Search, Package, Shield, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { RecentOrdersPanel } from './RecentOrdersPanel';
 
 interface ProductGridProps {
   tenantId: string;
   branchId: string;
 }
-
 export function ProductGrid({ tenantId, branchId }: ProductGridProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [isRecentOrdersOpen, setIsRecentOrdersOpen] = useState(false);
 
   useEffect(() => {
     // Real-time listener for products in this branch
@@ -77,6 +78,15 @@ export function ProductGrid({ tenantId, branchId }: ProductGridProps) {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <div className="h-6 w-px bg-border mx-1"></div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="gap-2 border-teal-500/20 hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400"
+              onClick={() => setIsRecentOrdersOpen(true)}
+            >
+              <Clock className="w-4 h-4" />
+              <span className="hidden sm:inline">Recent Orders</span>
+            </Button>
             <Link href="/admin/inventory">
               <Button variant="outline" size="sm" className="gap-2 border-blue-500/20 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400">
                 <Package className="w-4 h-4" />
@@ -120,6 +130,13 @@ export function ProductGrid({ tenantId, branchId }: ProductGridProps) {
           </div>
         )}
       </div>
+
+      <RecentOrdersPanel 
+        isOpen={isRecentOrdersOpen}
+        onClose={() => setIsRecentOrdersOpen(false)}
+        tenantId={tenantId}
+        branchId={branchId}
+      />
     </div>
   );
 }

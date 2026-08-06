@@ -4,6 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Product } from '@/types/firestore';
 import { useCartStore } from '@/store/useCartStore';
 import { toast } from 'sonner';
+import { useState } from 'react';
+import { Check, ShoppingCart } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
@@ -12,6 +15,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, isBestSeller }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const [isAdding, setIsAdding] = useState(false);
 
   const handleAdd = () => {
     const result = addItem({
@@ -25,6 +29,8 @@ export function ProductCard({ product, isBestSeller }: ProductCardProps) {
     
     if (result.success) {
       toast.success(`${product.name} added to cart.`);
+      setIsAdding(true);
+      setTimeout(() => setIsAdding(false), 500);
     } else {
       toast.error(result.message || 'Cannot add item.');
     }
@@ -64,9 +70,14 @@ export function ProductCard({ product, isBestSeller }: ProductCardProps) {
           <Button 
             onClick={handleAdd} 
             disabled={isOutOfStock}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground relative z-10"
+            className={cn(
+              "relative z-10 transition-all duration-300 w-20",
+              isAdding 
+                ? "bg-green-500 hover:bg-green-600 text-white" 
+                : "bg-primary hover:bg-primary/90 text-primary-foreground"
+            )}
           >
-            Add
+            {isAdding ? <Check className="h-4 w-4 animate-in zoom-in" /> : <span className="flex items-center gap-1"><ShoppingCart className="h-3 w-3" /> Add</span>}
           </Button>
         </div>
       </CardContent>

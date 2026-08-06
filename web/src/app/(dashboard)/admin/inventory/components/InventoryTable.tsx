@@ -12,6 +12,7 @@ import {
 import { Product } from '@/types/firestore';
 import { deleteProductAction } from '@/app/actions/inventory';
 import { ProductFormModal } from './ProductFormModal';
+import { TransferStockModal } from './TransferStockModal';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
   const { mode } = useInventoryModeStore();
   const [globalFilter, setGlobalFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   
   const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
     {
       accessorKey: 'stockCount',
-      header: mode === 'WAREHOUSE' ? 'Warehouse Stock' : t('inventory.table.stock'),
+      header: mode === 'WAREHOUSE' ? t('inventory.form.stock.warehouse') : t('inventory.table.stock'),
       cell: ({ row }) => {
         const stock = mode === 'WAREHOUSE' 
           ? parseInt(row.original.warehouseStock?.toString() || '0', 10)
@@ -115,7 +117,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
     },
     {
       accessorKey: 'soldCount',
-      header: 'Sold',
+      header: 'Terjual',
       cell: ({ row }) => {
         const sold = parseInt(row.original.soldCount?.toString() || '0', 10);
         return <div className="font-mono text-muted-foreground">{sold}</div>;
@@ -177,15 +179,24 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
             className="pl-10 h-10 w-full bg-background text-foreground border-border focus-visible:ring-primary rounded-lg shadow-sm"
           />
         </div>
-        <Button 
-          onClick={() => {
-            setEditingProduct(null);
-            setIsModalOpen(true);
-          }}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto rounded-lg"
-        >
-          <Plus className="mr-2 h-4 w-4" /> {t('inventory.add')}
-        </Button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <Button 
+            variant="outline"
+            onClick={() => setIsTransferModalOpen(true)}
+            className="w-full sm:w-auto rounded-lg"
+          >
+            Transfer Stock
+          </Button>
+          <Button 
+            onClick={() => {
+              setEditingProduct(null);
+              setIsModalOpen(true);
+            }}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto rounded-lg"
+          >
+            <Plus className="mr-2 h-4 w-4" /> {t('inventory.add')}
+          </Button>
+        </div>
       </div>
       
       <div className="hidden md:block overflow-x-auto">
@@ -226,7 +237,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                  No results found.
+                  {t('inventory.empty')}
                 </TableCell>
               </TableRow>
             )}
@@ -252,11 +263,11 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
                     </div>
                     {mode === 'WAREHOUSE' ? (
                       <Badge variant={(product.warehouseStock || 0) < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${(product.warehouseStock || 0) >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
-                        <span className="font-mono">{product.warehouseStock || 0}</span> in warehouse
+                        <span className="font-mono">{product.warehouseStock || 0}</span> {t('inventory.form.stock.warehouse')}
                       </Badge>
                     ) : (
                       <Badge variant={product.stockCount < 5 ? 'destructive' : 'secondary'} className={`mt-2 ${product.stockCount >= 5 ? 'bg-primary/10 text-primary border-0' : 'border-0'}`}>
-                        <span className="font-mono">{product.stockCount}</span> in stock
+                        <span className="font-mono">{product.stockCount}</span> {t('inventory.form.stock.seller')}
                       </Badge>
                     )}
                   </div>
@@ -268,7 +279,7 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
                     </div>
                     {(product.soldCount || 0) > 0 && (
                       <div className="text-[10px] uppercase font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded-sm border border-amber-500/20">
-                        🔥 Sold: {product.soldCount}
+                        🔥 Terjual: {product.soldCount}
                       </div>
                     )}
                   </div>
@@ -325,22 +336,29 @@ export function InventoryTable({ products, tenantId, branchId }: InventoryTableP
         />
       )}
 
+      {isTransferModalOpen && (
+        <TransferStockModal 
+          isOpen={isTransferModalOpen} 
+          onClose={() => setIsTransferModalOpen(false)}
+          products={products}
+        />
+      )}
+
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteProductId} onOpenChange={(open) => !open && setDeleteProductId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogTitle>Konfirmasi Hapus</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this product? This action cannot be undone.
-              Any sales data associated with this product might lose its reference.
+              Apakah Anda yakin ingin menghapus barang ini? Data penjualan yang terkait mungkin akan kehilangan referensinya.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setDeleteProductId(null)} disabled={isDeleting}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant="destructive" onClick={confirmDelete} disabled={isDeleting}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? 'Menghapus...' : t('inventory.delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

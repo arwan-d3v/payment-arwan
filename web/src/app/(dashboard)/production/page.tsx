@@ -6,6 +6,9 @@ import { ExpenseTable } from './components/ExpenseTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Factory, Banknote, Lightbulb, TrendingDown, Package, Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/contexts/AuthContext';
+import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b']; // Blue for Material, Green for Wages, Amber for Utilities
 
 export default function ProductionPage() {
   const { tenantId } = useAuth();
@@ -22,6 +25,12 @@ export default function ProductionPage() {
       </div>
     );
   }
+
+  const pieData = [
+    { name: 'Materials', value: summary.totalMaterial },
+    { name: 'Wages', value: summary.totalWages },
+    { name: 'Utilities', value: summary.totalUtilities },
+  ].filter(d => d.value > 0);
 
   return (
     <div className="p-4 md:p-8 max-w-[1400px] mx-auto space-y-8 font-sans">
@@ -91,8 +100,39 @@ export default function ProductionPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-        <div className="xl:col-span-1">
+        <div className="xl:col-span-1 space-y-8">
           <ExpenseForm tenantId={tenantId} />
+          
+          {pieData.length > 0 && (
+            <Card className="shadow-none rounded-2xl border-border bg-card">
+              <CardHeader>
+                <CardTitle className="text-lg">Expense Breakdown</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[250px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={pieData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={80}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {pieData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <RechartsTooltip formatter={(value: any) => formatCurrency(Number(value) || 0)} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
         <div className="xl:col-span-2">
           <ExpenseTable expenses={expenses} loading={loading} />

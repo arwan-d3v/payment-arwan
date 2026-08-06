@@ -9,6 +9,8 @@ import { Plus, Minus, Trash2, ShoppingCart } from 'lucide-react';
 import { submitCheckoutAction } from '@/app/actions/posCheckout';
 import { toast } from 'sonner';
 import { CheckoutModal } from './CheckoutModal';
+import { ReceiptPrint, ReceiptData } from './ReceiptPrint';
+import { useAuth } from '@/lib/contexts/AuthContext';
 
 interface CartSidebarProps {
   tenantId: string;
@@ -18,8 +20,10 @@ interface CartSidebarProps {
 
 export function CartSidebar({ tenantId, branchId, cashierId }: CartSidebarProps) {
   const { items, updateQuantity, removeItem, clearCart, getCartTotal } = useCartStore();
+  const { user } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
 
   const handleCheckout = async (
     paymentMethod: 'CASH' | 'QRIS',
@@ -52,6 +56,26 @@ export function CartSidebar({ tenantId, branchId, cashierId }: CartSidebarProps)
       toast.success('Transaction Submitted', {
         description: `Waiting for Owner/Admin to verify the ${paymentMethod} payment.`
       });
+      
+      // Setup receipt data for printing if CASH (or QRIS if desired, but task says CASH)
+      if (paymentMethod === 'CASH') {
+        setReceiptData({
+          invoiceId: (result as any).transactionId || 'CASH-' + Math.floor(Math.random() * 10000),
+          tenantName: (user as any)?.tenantName || 'ArwanPay Store',
+          customerName: customerData?.customerName,
+          items: items.map(i => ({ name: i.name, quantity: i.quantity, price: i.price })),
+          subtotal: getCartTotal(),
+          total: getCartTotal(),
+          paymentMethod: 'CASH',
+          date: new Date(),
+        });
+        
+        // Use a short timeout to let React render the receipt
+        setTimeout(() => {
+          window.print();
+        }, 300);
+      }
+
       clearCart();
       setIsModalOpen(false);
     } else {
@@ -159,6 +183,12 @@ export function CartSidebar({ tenantId, branchId, cashierId }: CartSidebarProps)
         totalAmount={getCartTotal()}
         isProcessing={isProcessing}
       />
+
+      {receiptData && (
+        <div className="hidden print:block absolute top-0 left-0 w-full h-full bg-white z-[9999]">
+          <ReceiptPrint data={receiptData} />
+        </div>
+      )}
     </div>
   );
 }
